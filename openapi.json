@@ -1,0 +1,336 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CANlink mobile 10000",
+    "description": "This document describes HTTP based APIs supported in CANlink mobile 10000 devices.\n\n## General properties\n\n#### Access\n\n**Protocol**: HTTPS, REST.\n\n**Authorization**: [Basic Authentication](https://en.wikipedia.org/wiki/Basic_access_authentication), required user is `api` or `admin`.\n\nAuthentication failure will result in HTTP error `401 Unauthorized`\n\nCURL examples use plain text authentication option `--user username:password`, but alternatively it can be replaced with an `Authorization` header that contains `Basic` and a [base64-encoded](https://en.wikipedia.org/wiki/Base64) string `username:password`.\nFor instance to authorize as user `username` with password `password`, issue CURL request with option `--user username:password` or with header option `-H 'Autorization: Basic dXNlcm5hbWU7cGFzc3dvcmQ='`.\n\n**Certificate**:\nThe CANlink mobile 10000 provides a [self-signed ceritificate](https://en.wikipedia.org/wiki/Self-signed_certificate) hence given CURL examples for API calls require `--insecure` option to ignore SSL certificate verification.\n\n**Response type**: JSON\n",
+    "version": "1.6.1"
+  },
+  "servers": [
+    {
+      "url": "https://192.168.82.1/api",
+      "description": "local IP address of the CANlink mobile 10000 device "
+    }
+  ],
+  "tags": [
+    {
+      "name": "downloads",
+      "description": "**File transfer to machine** - Get files transferred to the machine from the Data Platform, \n\nThe CANlink mobile 10000 device is capable of receiving files from the DataPlatform. The user can upload any file to DataPlatform\nwhich will push it to the CANlink mobile 10000, thus making it available on the CANlink mobile 10000 local network.\nA common use case is to upload update and configuration files for ECUs connected to the CANlink mobile 10000 network.<br><br>\nFiles uploaded to the DataPlatform are then transferred to the CANlink mobile 10000 which will hold them in `downloads` location.\nNote that due to the implementation of the file transfer process, files that are still incomplete because they are\nstill being transferred will be named `part.{random}`. Files that match this pattern should be ignored because\nthey have still not being fully transferred to the CANlink mobile 10000.<br><br>\nThe `downloads` location status can be queried and manipulated using the `downloads` API endpoint, which is documented below."
+    }
+  ],
+  "security": [
+    {
+      "basicAuth": []
+    }
+  ],
+  "paths": {
+    "/downloads": {
+      "get": {
+        "tags": [
+          "downloads"
+        ],
+        "operationId": "Get all files info",
+        "summary": "List all files available in the downloads directory.",
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Curl",
+            "label": "Example with curl",
+            "source": "curl -X GET --insecure --user 'admin:yourPassword' -H 'Accept: application/json' 'https://192.168.82.1/api/downloads'"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "$ref": "#/components/schemas/Files",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "500": {
+            "description": "Internal Server Error: Server encountered an unexpected error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "downloads"
+        ],
+        "operationId": "Delete all files",
+        "summary": "Remove all files from downloads directory.",
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Curl",
+            "label": "Example with curl",
+            "source": "curl -X DELETE --insecure --user 'admin:yourPassword' 'https://192.168.82.1/api/downloads'"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content: Files deleted successfully"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "500": {
+            "description": "Internal Server Error: Server encountered an unexpected error"
+          }
+        }
+      }
+    },
+    "/downloads/{fileId}": {
+      "get": {
+        "tags": [
+          "downloads"
+        ],
+        "operationId": "Get file info",
+        "summary": "Get info of a specific file in the downloads directory.",
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Curl",
+            "label": "Example with curl",
+            "source": "curl -X GET --insecure --user 'admin:yourPassword' -H 'Accept: application/json' 'https://192.168.82.1/api/downloads/8c9890dd-2da4-54e1-886f-7a031884a5fa'"
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "description": "ID of the file",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "a0405144-36f8-4cf3-b9ed-f12f8face74f"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "$ref": "#/components/schemas/Files",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: `fileId` has invalid UUID format"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found: File with the given `fileId` does not exist"
+          },
+          "500": {
+            "description": "Internal Server Error: Server encountered an unexpected error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "downloads"
+        ],
+        "operationId": "Delete file",
+        "summary": "Remove a file from downloads directory.",
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Curl",
+            "label": "Example with curl",
+            "source": "curl -X DELETE --insecure --user 'admin:yourPassword' 'https://192.168.82.1/api/downloads/8c9890dd-2da4-54e1-886f-7a031884a5fa'"
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "description": "ID of file that needs to be deleted",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "a0405144-36f8-4cf3-b9ed-f12f8face74f"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content: File deleted successfully"
+          },
+          "400": {
+            "description": "Bad Request: `fileId` has invalid UUID format"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found: File with the given `fileId` does not exist"
+          },
+          "500": {
+            "description": "Internal Server Error: Server encountered an unexpected error"
+          }
+        }
+      }
+    },
+    "/downloads/{fileId}/content": {
+      "get": {
+        "tags": [
+          "downloads"
+        ],
+        "operationId": "Get file content",
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Curl",
+            "label": "Example with curl",
+            "source": "curl -X GET --insecure --user 'admin:yourPassword' -H 'Accept: application/octet-stream' 'https://192.168.82.1/api/downloads/8c9890dd-2da4-54e1-886f-7a031884a5fa/content' --output '/tmp/update-file.bin'"
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "description": "ID of the file",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "a0405144-36f8-4cf3-b9ed-f12f8face74f"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "success",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: `fileId` has invalid UUID format"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found: File with the given `fileId` does not exist"
+          },
+          "500": {
+            "description": "Internal Server Error: Server encountered an unexpected error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "basicAuth": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "See [Basic Authentication](#section/General-properties)"
+      }
+    },
+    "schemas": {
+      "Files": {
+        "description": "The resource model for File transfer API consist of generic top level object data with `items` collection of files in the downloads location.\n",
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "description": "Collection of the transferred files",
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/File"
+                }
+              }
+            }
+          }
+        }
+      },
+      "File": {
+        "description": "`File` resource represents a file downloaded onto the CANlink mobile 10000 device. It describes basic properties of the file, such as filename, size and timestamp of download. The `File` resource provides also a unique identifier in form of UUIDv5 derived from the filename. This identifier should be used as in API calls that require it as the identifier for referring to a given file.\n",
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "timestamp",
+          "size"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique indentifier in UUIDv5 format"
+          },
+          "filename": {
+            "type": "string",
+            "example": "test0000.txt",
+            "description": "File name as received with the transfer request"
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "uint64",
+            "example": 1700501852,
+            "description": "Epoch timestamp in seconds"
+          },
+          "size": {
+            "type": "integer",
+            "format": "uint64",
+            "example": 1024,
+            "description": "File size in bytes"
+          }
+        }
+      }
+    }
+  }
+}
