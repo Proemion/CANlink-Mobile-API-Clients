@@ -53,16 +53,32 @@ The test files are to be self implemented. So we just delete the `sync_client/te
     ```
 
 # INSTALL
+## 1. Install with pip over `http`
 Replace the `<release_version>` according to your version requirements in the following 2 commands.
+
 #### Install syncrhonous client
    ```
    pip install git+https://github.com/Proemion/clm10k_api.git@<release_version>#subdirectory=sync_client
    ```
 
-#### Install asyncrhonous client
+#### Install asynchronous client
    ```
    pip install git+https://github.com/Proemion/clm10k_api.git@<release_version>#subdirectory=async_client
    ```
+
+## 2. Install with pip over `ssh`
+Replace the `<release_version>` according to your version requirements in the following 2 commands.
+
+#### Install syncrhonous client
+   ```
+   pip install git+ssh://git@github.com/Proemion/clm10k_api.git@<release_version>#subdirectory=sync_client
+   ```
+
+#### Install asynchronous client
+   ```
+   pip install git+ssh://git@github.com/Proemion/clm10k_api.git@<release_version>#subdirectory=async_client
+   ```
+
 
 # USAGE 
 > ## ℹ️ Info
