@@ -3,7 +3,7 @@ name = "clm10k_api_client_async"
 version = "3.4.0"
 description = "CANlink mobile 10000"
 authors = [
-  {name = "Proemion GmbH",email = "team@openapitools.org"},
+  {name = "Proemion GmbH",email = "info@proemion.com"},
 ]
 readme = "README.md"
 keywords = ["OpenAPI", "OpenAPI-Generator", "CANlink mobile 10000"]
@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/GIT_USER_ID/GIT_REPO_ID"
+Repository = "https://github.com/Proemion/clm10k_api_client"
 
 [tool.poetry]
 requires-poetry = ">=2.0"
