@@ -1,15 +1,15 @@
 # File
 
-`File` resource represents a file downloaded onto the CANlink mobile 10000 device. It describes basic properties of the file, such as filename, size and timestamp of download. The `File` resource provides also a unique identifier in form of UUIDv5 derived from the filename. This identifier should be used as in API calls that require it as the identifier for referring to a given file. 
+A `File` resource represents a file downloaded onto the CANlink mobile 10000 device. It describes basic properties of the file, such as filename, size and timestamp of download. The `File` resource provides also a unique identifier in form of UUIDv5 derived from the filename. This identifier should be used in API calls that require it as the identifier for referring to a given file.
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**id** | **UUID** | Unique indentifier in UUIDv5 format | 
-**filename** | **str** | File name as received with the transfer request | 
-**timestamp** | **int** | Epoch timestamp in seconds | 
-**size** | **int** | File size in bytes | 
+**id** | **UUID** | Unique identifier in UUIDv5 format. | 
+**filename** | **str** | File name as received with the transfer request. | 
+**timestamp** | **int** | Epoch timestamp in seconds. | 
+**size** | **int** | File size in bytes. | 
 
 ## Example
 

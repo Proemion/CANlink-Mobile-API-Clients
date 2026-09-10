@@ -8,9 +8,9 @@ async def main():
     username = input("Enter CLM10k username: ")
     password = getpass.getpass("Enter CLM10k password: ")
 
-    # Defining the host is optional and defaults to https://192.168.82.1/api
+    # Defining the host is optional and defaults to https://192.168.82.1
     configuration = clm10k_api_client_async.Configuration(
-        host = "https://localhost:8080/api",
+        host = "https://localhost:8080",
         username = username,
         password = password
     )
@@ -19,15 +19,15 @@ async def main():
     # Enter a context with an instance of the API client
     api_client = clm10k_api_client_async.ApiClient(configuration)
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.DownloadsApi(api_client)
+    api_instance = clm10k_api_client_async.StateApi(api_client)
 
     try:
-        # List all files from downloads directory.
-        api_response = await api_instance.get_all_files_info()
-        print("The response of DownloadsApi->get_all_files_info:\n")
-        pprint(api_response.data)
+        # Get system uptime.
+        api_response = await api_instance.get_state_system_with_http_info()
+        print("The response of StateApi->get_state_system:\n")
+        pprint(api_response.data.to_json())
     except ApiException as e:
-        print("Exception when calling DownloadsApi->get_all_files_info: %s\n" % e)
+        print("Exception when calling StateApi->get_state_system: %s\n" % e)
 
 
 if __name__ == "__main__":

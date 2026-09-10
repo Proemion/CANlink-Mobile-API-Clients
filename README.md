@@ -41,6 +41,10 @@ The test files are to be self implemented. So we just delete the `sync_client/te
 > ```
 >  ssh -L 8080:192.168.82.1:443 pi@x.x.x.x
 > ```
+
+> ## ℹ️ Info
+> Ensure you are inside a fresh python virtual env first.
+> 
 1. Install the generated synchronous and asynchronous libraries
     ```
     pip install ./sync_client
