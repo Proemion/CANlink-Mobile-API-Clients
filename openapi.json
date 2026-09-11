@@ -2,19 +2,22 @@
   "openapi": "3.0.3",
   "info": {
     "title": "CANlink mobile 10000",
-    "description": "This document describes HTTP based APIs supported in CANlink mobile 10000 devices.\n\n## General properties\n\n#### Access\n\n**Protocol**: HTTPS, REST.\n\n**Authorization**: [Basic Authentication](https://en.wikipedia.org/wiki/Basic_access_authentication), required user is `api` or `admin`.\n\nAuthentication failure will result in HTTP error `401 Unauthorized`\n\nCURL examples use plain text authentication option `--user username:password`, but alternatively it can be replaced with an `Authorization` header that contains `Basic` and a [base64-encoded](https://en.wikipedia.org/wiki/Base64) string `username:password`.\nFor instance to authorize as user `username` with password `password`, issue CURL request with option `--user username:password` or with header option `-H 'Autorization: Basic dXNlcm5hbWU7cGFzc3dvcmQ='`.\n\n**Certificate**:\nThe CANlink mobile 10000 provides a [self-signed ceritificate](https://en.wikipedia.org/wiki/Self-signed_certificate) hence given CURL examples for API calls require `--insecure` option to ignore SSL certificate verification.\n\n**Response type**: JSON\n",
-    "version": "1.6.1"
+    "version": "3.4.0",
+    "description": "This document describes the HTTP-based local API supported by CANlink mobile 10000 devices.\n\n## General properties\n\n#### Access\n\n**Protocol**: HTTPS, REST.\n\n**Authorization**: [Basic Authentication](https://en.wikipedia.org/wiki/Basic_access_authentication), required user is `api` or `admin`.\n\nAuthentication failure results in HTTP error `401 Unauthorized`.\n\ncurl examples in this document use the plain-text authentication option `--user username:password`, but this can also be replaced with an `Authorization` header containing `Basic` followed by a [base64-encoded](https://en.wikipedia.org/wiki/Base64) `username:password` string. For instance, to authorize as user `api` with password `password`, use `--user api:password` or the header `-H 'Authorization: Basic YXBpOnBhc3N3b3Jk'`.\n\n**Certificate**: The device provides a [self-signed certificate](https://en.wikipedia.org/wiki/Self-signed_certificate), so the curl examples in this document use `--insecure` to skip TLS certificate verification.\n\n**Response type**: JSON (`Content-Type: application/json`), with one exception — `GET /api/downloads/{fileId}/content` returns the raw file as `application/octet-stream`.\n\n#### Response envelope\n\nEvery JSON endpoint wraps its result in a common envelope:\n\n```json\n{\"data\": {\"items\": [ ... ]}}\n```\n\nThis applies even to single-resource endpoints such as `GET /api/device-info` — the `items` array always holds exactly one element there. There is no bare/unwrapped object response anywhere in this API.\n\n#### Methods & status codes\n\n`GET` is supported on every `/api/*` resource; `DELETE` is additionally supported for the `downloads` resource. Any other HTTP method on an `/api/*` path returns `405 Method Not Allowed`, and an unrecognized resource under `/api/` returns `404 Not Found`. See each endpoint's own `responses` for the specific conditions that trigger `400`/`404`/`500` for that endpoint.\n\n## Multipart upload endpoints\n\n`POST /upload`, `POST /config` and `POST /firmware` are bare top-level paths (no `/api` prefix) served by the same host, but are **not** part of the JSON envelope convention above: they accept `multipart/form-data` bodies (a single part named exactly `file`) and always return a zero-length response body regardless of outcome — only the HTTP status code is meaningful.",
+    "contact": {
+      "name": "Proemion GmbH"
+    }
   },
   "servers": [
     {
-      "url": "https://192.168.82.1/api",
-      "description": "local IP address of the CANlink mobile 10000 device "
-    }
-  ],
-  "tags": [
-    {
-      "name": "downloads",
-      "description": "**File transfer to machine** - Get files transferred to the machine from the Data Platform, \n\nThe CANlink mobile 10000 device is capable of receiving files from the DataPlatform. The user can upload any file to DataPlatform\nwhich will push it to the CANlink mobile 10000, thus making it available on the CANlink mobile 10000 local network.\nA common use case is to upload update and configuration files for ECUs connected to the CANlink mobile 10000 network.<br><br>\nFiles uploaded to the DataPlatform are then transferred to the CANlink mobile 10000 which will hold them in `downloads` location.\nNote that due to the implementation of the file transfer process, files that are still incomplete because they are\nstill being transferred will be named `part.{random}`. Files that match this pattern should be ignored because\nthey have still not being fully transferred to the CANlink mobile 10000.<br><br>\nThe `downloads` location status can be queried and manipulated using the `downloads` API endpoint, which is documented below."
+      "url": "https://{clm10000-ip}",
+      "description": "CANlink mobile 10000, reached through its local network interface.",
+      "variables": {
+        "clm10000-ip": {
+          "default": "192.168.82.1",
+          "description": "Local IP address of the CANlink mobile 10000 device."
+        }
+      }
     }
   ],
   "security": [
@@ -22,229 +25,478 @@
       "basicAuth": []
     }
   ],
+  "tags": [
+    {
+      "name": "Device",
+      "description": "Device identity and time information."
+    },
+    {
+      "name": "Configuration Update",
+      "description": "Read current configuration option values, and push configuration update files to the device."
+    },
+    {
+      "name": "Firmware Update",
+      "description": "Check firmware version/update status, and push new firmware images to the device."
+    },
+    {
+      "name": "State",
+      "description": "Runtime/status information for device subsystems."
+    },
+    {
+      "name": "GNSS",
+      "description": "GNSS (satellite positioning) status."
+    },
+    {
+      "name": "File transfer",
+      "description": "All endpoints in this group relate to the file transfer functionality between the CANlink mobile 10000 and the Proemion DataPlatform."
+    }
+  ],
   "paths": {
-    "/downloads": {
+    "/api/device-info": {
       "get": {
         "tags": [
-          "downloads"
+          "Device"
         ],
-        "operationId": "Get all files info",
-        "summary": "List all files available in the downloads directory.",
-        "security": [
-          {
-            "basicAuth": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "Curl",
-            "label": "Example with curl",
-            "source": "curl -X GET --insecure --user 'admin:yourPassword' -H 'Accept: application/json' 'https://192.168.82.1/api/downloads'"
-          }
-        ],
+        "summary": "Get device information",
+        "description": "Return identity, hardware and firmware information for the device.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X GET \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -H \"Accept: application/json\" \\\n    \"https://192.168.82.1/api/device-info\"\n```",
+        "operationId": "getDeviceInfo",
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "**Success**  \nDevice information.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "$ref": "#/components/schemas/Files",
-                  "properties": {
-                    "success": {
-                      "type": "boolean"
-                    }
-                  }
+                  "$ref": "#/components/schemas/DeviceInfoResponse"
                 }
               }
             }
           },
           "401": {
-            "description": "Unauthorized"
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
+          },
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `GET` is rejected unconditionally for this resource."
           },
           "500": {
-            "description": "Internal Server Error: Server encountered an unexpected error"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "downloads"
-        ],
-        "operationId": "Delete all files",
-        "summary": "Remove all files from downloads directory.",
-        "security": [
-          {
-            "basicAuth": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "Curl",
-            "label": "Example with curl",
-            "source": "curl -X DELETE --insecure --user 'admin:yourPassword' 'https://192.168.82.1/api/downloads'"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content: Files deleted successfully"
-          },
-          "401": {
-            "description": "Unauthorized"
-          },
-          "500": {
-            "description": "Internal Server Error: Server encountered an unexpected error"
+            "description": "**Internal Server Error**  \nThe device encountered an unexpected error while handling the request."
           }
         }
       }
     },
-    "/downloads/{fileId}": {
+    "/api/config": {
       "get": {
         "tags": [
-          "downloads"
+          "Configuration Update"
         ],
-        "operationId": "Get file info",
-        "summary": "Get info of a specific file in the downloads directory.",
-        "security": [
-          {
-            "basicAuth": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "Curl",
-            "label": "Example with curl",
-            "source": "curl -X GET --insecure --user 'admin:yourPassword' -H 'Accept: application/json' 'https://192.168.82.1/api/downloads/8c9890dd-2da4-54e1-886f-7a031884a5fa'"
-          }
-        ],
+        "summary": "Read configuration options",
+        "description": "Lists configuration options and their current values. No sensitive information is shared. Without any query parameter, all options are returned. The `option` parameter narrows the output to a single configuration option. Some options are profile-based (`group_name`-scoped) — e.g. per-profile Ethernet, WiFi or modem settings — and require `group_name` to be supplied alongside `option`; omitting it for such an option results in a `400 Bad Request`. The `group_name` parameter on its own narrows the output to all options of a specific configuration group.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X GET \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -H \"Accept: application/json\" \\\n    \"https://192.168.82.1/api/config\"\n```\n\nFiltered by option and profile:\n\n```sh\ncurl -X GET \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -H \"Accept: application/json\" \\\n    \"https://192.168.82.1/api/config?option=CFG_OPTION_STR_IF_ETHERNET_IPV4_ADDRESS&group_name=Test%20group\"\n```",
+        "operationId": "getConfig",
         "parameters": [
           {
-            "name": "fileId",
-            "in": "path",
-            "description": "ID of the file",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "example": "a0405144-36f8-4cf3-b9ed-f12f8face74f"
-            }
+            "$ref": "#/components/parameters/ConfigOption"
+          },
+          {
+            "$ref": "#/components/parameters/ConfigGroupName"
           }
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "**Success**  \nOne or more configuration options.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "$ref": "#/components/schemas/Files",
-                  "properties": {
-                    "success": {
-                      "type": "boolean"
-                    }
-                  }
+                  "$ref": "#/components/schemas/ConfigResponse"
                 }
               }
             }
           },
           "400": {
-            "description": "Bad Request: `fileId` has invalid UUID format"
+            "description": "**Bad Request**  \nA profile-based (`group_name`-scoped) `option` was requested without a `group_name`."
           },
           "401": {
-            "description": "Unauthorized"
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
           },
           "404": {
-            "description": "Not Found: File with the given `fileId` does not exist"
+            "description": "**Not Found**  \nNo option matched the given filter(s) (e.g. unknown/hidden `option`, or `group_name` matches no profile)."
+          },
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `GET` is rejected unconditionally for this resource."
           },
           "500": {
-            "description": "Internal Server Error: Server encountered an unexpected error"
+            "description": "**Internal Server Error**  \nThe device encountered an unexpected error while handling the request."
+          }
+        }
+      }
+    },
+    "/api/state-system": {
+      "get": {
+        "tags": [
+          "State"
+        ],
+        "summary": "Get system uptime",
+        "description": "Return the device's system uptime.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X GET \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -H \"Accept: application/json\" \\\n    \"https://192.168.82.1/api/state-system\"\n```",
+        "operationId": "getStateSystem",
+        "responses": {
+          "200": {
+            "description": "**Success**",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateSystemResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
+          },
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `GET` is rejected unconditionally for this resource."
+          },
+          "500": {
+            "description": "**Internal Server Error**  \nThe device encountered an unexpected error while handling the request."
+          }
+        }
+      }
+    },
+    "/api/state-server": {
+      "get": {
+        "tags": [
+          "State"
+        ],
+        "summary": "Get DataPlatform connection state",
+        "description": "Return whether the device is currently connected to the DataPlatform.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X GET \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -H \"Accept: application/json\" \\\n    \"https://192.168.82.1/api/state-server\"\n```",
+        "operationId": "getStateServer",
+        "responses": {
+          "200": {
+            "description": "**Success**",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateServerResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
+          },
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `GET` is rejected unconditionally for this resource."
+          },
+          "500": {
+            "description": "**Internal Server Error**  \nThe device encountered an unexpected error while handling the request."
+          }
+        }
+      }
+    },
+    "/api/state-network": {
+      "get": {
+        "tags": [
+          "State"
+        ],
+        "summary": "Get network interface state",
+        "description": "Return connection/interface state for one or all network interfaces.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X GET \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -H \"Accept: application/json\" \\\n    \"https://192.168.82.1/api/state-network?type=NETWORK_TYPE_MODEM\"\n```",
+        "operationId": "getStateNetwork",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/NetworkType"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "**Success**",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateNetworkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "**Bad Request**  \n`type` is not a recognized network type, or explicitly requests a type unsupported by this hardware variant."
+          },
+          "401": {
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
+          },
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `GET` is rejected unconditionally for this resource."
+          },
+          "500": {
+            "description": "**Internal Server Error**  \nThe device encountered an unexpected error while handling the request."
+          }
+        }
+      }
+    },
+    "/api/firmware-update": {
+      "get": {
+        "tags": [
+          "Firmware Update"
+        ],
+        "summary": "Get last firmware update result",
+        "description": "Return information about the most recent firmware update attempt.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X GET \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -H \"Accept: application/json\" \\\n    \"https://192.168.82.1/api/firmware-update\"\n```",
+        "operationId": "getFirmwareUpdate",
+        "responses": {
+          "200": {
+            "description": "**Success**",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirmwareUpdateResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
+          },
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `GET` is rejected unconditionally for this resource."
+          },
+          "500": {
+            "description": "**Internal Server Error**  \nThe device encountered an unexpected error while handling the request."
+          }
+        }
+      }
+    },
+    "/api/state-firmware-update": {
+      "get": {
+        "tags": [
+          "Firmware Update"
+        ],
+        "summary": "Get state of firmware update progress",
+        "description": "Return the current in-progress firmware update state, if any.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X GET \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -H \"Accept: application/json\" \\\n    \"https://192.168.82.1/api/state-firmware-update\"\n```",
+        "operationId": "getStateFirmwareUpdate",
+        "responses": {
+          "200": {
+            "description": "**Success**",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateFirmwareUpdateResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
+          },
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `GET` is rejected unconditionally for this resource."
+          },
+          "500": {
+            "description": "**Internal Server Error**  \nThe device encountered an unexpected error while handling the request."
+          }
+        }
+      }
+    },
+    "/api/datetime": {
+      "get": {
+        "tags": [
+          "Device"
+        ],
+        "summary": "Get current UTC time",
+        "description": "Return the device's current UTC time.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X GET \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -H \"Accept: application/json\" \\\n    \"https://192.168.82.1/api/datetime\"\n```",
+        "operationId": "getDatetime",
+        "responses": {
+          "200": {
+            "description": "**Success**",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DateTimeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
+          },
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `GET` is rejected unconditionally for this resource."
+          },
+          "500": {
+            "description": "**Internal Server Error**  \nThe device encountered an unexpected error while handling the request."
+          }
+        }
+      }
+    },
+    "/api/gnss": {
+      "get": {
+        "tags": [
+          "GNSS"
+        ],
+        "summary": "Get GNSS position and status",
+        "description": "Return the device's current GNSS status. If GNSS is disabled, only `enabled: false` is returned.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X GET \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -H \"Accept: application/json\" \\\n    \"https://192.168.82.1/api/gnss\"\n```",
+        "operationId": "getGnss",
+        "responses": {
+          "200": {
+            "description": "**Success**",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GnssResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
+          },
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `GET` is rejected unconditionally for this resource."
+          },
+          "500": {
+            "description": "**Internal Server Error**  \nThe device encountered an unexpected error while handling the request."
+          }
+        }
+      }
+    },
+    "/api/downloads": {
+      "get": {
+        "tags": [
+          "File transfer"
+        ],
+        "summary": "List all files available in the downloads directory",
+        "description": "The CANlink mobile 10000 device is capable of receiving files from the DataPlatform. The user can upload any file to the DataPlatform which will push it to the CANlink mobile 10000, thus making it available on the CANlink mobile 10000 local network. A common use case is to upload update and configuration files for ECUs connected to the CANlink mobile 10000 network.\n\nFiles uploaded to the DataPlatform are then transferred to the CANlink mobile 10000 which will hold them in the `downloads` location. Note that due to the implementation of the file transfer process, files that are still incomplete because they are still being transferred will be named `part.{random}`. Files that match this pattern should be ignored because they have still not been fully transferred to the CANlink mobile 10000.\n\nList all files available in the downloads directory.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X GET \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -H \"Accept: application/json\" \\\n    \"https://192.168.82.1/api/downloads\"\n```",
+        "operationId": "listDownloads",
+        "responses": {
+          "200": {
+            "description": "**Success**  \nCollection of files.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
+          },
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `GET` or `DELETE` is rejected unconditionally for this resource."
+          },
+          "500": {
+            "description": "**Internal Server Error**  \nThe device encountered an unexpected error while handling the request."
           }
         }
       },
       "delete": {
         "tags": [
-          "downloads"
+          "File transfer"
         ],
-        "operationId": "Delete file",
-        "summary": "Remove a file from downloads directory.",
-        "security": [
-          {
-            "basicAuth": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "Curl",
-            "label": "Example with curl",
-            "source": "curl -X DELETE --insecure --user 'admin:yourPassword' 'https://192.168.82.1/api/downloads/8c9890dd-2da4-54e1-886f-7a031884a5fa'"
-          }
-        ],
-        "parameters": [
-          {
-            "name": "fileId",
-            "in": "path",
-            "description": "ID of file that needs to be deleted",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "example": "a0405144-36f8-4cf3-b9ed-f12f8face74f"
-            }
-          }
-        ],
+        "summary": "Remove all files from downloads directory",
+        "description": "Remove all files from the downloads directory.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X DELETE \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    \"https://192.168.82.1/api/downloads\"\n```",
+        "operationId": "deleteAllDownloads",
         "responses": {
           "204": {
-            "description": "No Content: File deleted successfully"
-          },
-          "400": {
-            "description": "Bad Request: `fileId` has invalid UUID format"
+            "description": "**No Content**  \nRequest completed successfully; there is no response body."
           },
           "401": {
-            "description": "Unauthorized"
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
           },
-          "404": {
-            "description": "Not Found: File with the given `fileId` does not exist"
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `GET` or `DELETE` is rejected unconditionally for this resource."
           },
           "500": {
-            "description": "Internal Server Error: Server encountered an unexpected error"
+            "description": "**Internal Server Error**  \nThe device encountered an unexpected error while handling the request."
           }
         }
       }
     },
-    "/downloads/{fileId}/content": {
+    "/api/downloads/{fileId}": {
       "get": {
         "tags": [
-          "downloads"
+          "File transfer"
         ],
-        "operationId": "Get file content",
-        "security": [
-          {
-            "basicAuth": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "Curl",
-            "label": "Example with curl",
-            "source": "curl -X GET --insecure --user 'admin:yourPassword' -H 'Accept: application/octet-stream' 'https://192.168.82.1/api/downloads/8c9890dd-2da4-54e1-886f-7a031884a5fa/content' --output '/tmp/update-file.bin'"
-          }
-        ],
+        "summary": "Get info of a specific file in the downloads directory",
+        "description": "Get info of a specific file in the downloads directory.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X GET \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -H \"Accept: application/json\" \\\n    \"https://192.168.82.1/api/downloads/8c9890dd-2da4-54e1-886f-7a031884a5fa\"\n```",
+        "operationId": "getDownload",
         "parameters": [
           {
-            "name": "fileId",
-            "in": "path",
-            "description": "ID of the file",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "example": "a0405144-36f8-4cf3-b9ed-f12f8face74f"
-            }
+            "$ref": "#/components/parameters/FileId"
           }
         ],
         "responses": {
           "200": {
-            "description": "success",
+            "description": "**Success**  \nCollection with a single file.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "**Bad Request**  \n`fileId` has invalid UUID format."
+          },
+          "401": {
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
+          },
+          "404": {
+            "description": "**Not Found**  \nFile with the given `fileId` does not exist."
+          },
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `GET` or `DELETE` is rejected unconditionally for this resource."
+          },
+          "500": {
+            "description": "**Internal Server Error**  \nThe device encountered an unexpected error while handling the request."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "File transfer"
+        ],
+        "summary": "Remove a file from downloads directory",
+        "description": "Remove a file from the downloads directory.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X DELETE \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    \"https://192.168.82.1/api/downloads/8c9890dd-2da4-54e1-886f-7a031884a5fa\"\n```",
+        "operationId": "deleteDownload",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FileId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "**No Content**  \nRequest completed successfully; there is no response body."
+          },
+          "400": {
+            "description": "**Bad Request**  \n`fileId` has invalid UUID format."
+          },
+          "401": {
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
+          },
+          "404": {
+            "description": "**Not Found**  \nFile with the given `fileId` does not exist."
+          },
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `GET` or `DELETE` is rejected unconditionally for this resource."
+          },
+          "500": {
+            "description": "**Internal Server Error**  \nThe device encountered an unexpected error while handling the request."
+          }
+        }
+      }
+    },
+    "/api/downloads/{fileId}/content": {
+      "get": {
+        "tags": [
+          "File transfer"
+        ],
+        "summary": "Download file content",
+        "description": "Download the raw contents of a given file.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X GET \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -H \"Accept: application/octet-stream\" \\\n    \"https://192.168.82.1/api/downloads/8c9890dd-2da4-54e1-886f-7a031884a5fa/content\"\n```\n\nThis example prints file contents to the console output. If the received data has a binary form, curl will raise a warning and ask to save contents into a file.\n\nSave file contents in `/tmp/update-file.bin`:\n\n```sh\ncurl -X GET \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -H \"Accept: application/octet-stream\" \\\n    \"https://192.168.82.1/api/downloads/8c9890dd-2da4-54e1-886f-7a031884a5fa/content\" --output \"/tmp/update-file.bin\"\n```",
+        "operationId": "getDownloadContent",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FileId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "**Success**  \nFile contents.",
             "content": {
               "application/octet-stream": {
                 "schema": {
@@ -252,19 +504,144 @@
                   "format": "binary"
                 }
               }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "description": "`attachment;filename=\"<original filename>\"`",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "Bad Request: `fileId` has invalid UUID format"
+            "description": "**Bad Request**  \n`fileId` has invalid UUID format."
           },
           "401": {
-            "description": "Unauthorized"
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
           },
           "404": {
-            "description": "Not Found: File with the given `fileId` does not exist"
+            "description": "**Not Found**  \nFile with the given `fileId` does not exist."
+          },
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `GET` is rejected unconditionally for this resource."
           },
           "500": {
-            "description": "Internal Server Error: Server encountered an unexpected error"
+            "description": "**Internal Server Error**  \nThe device encountered an unexpected error while handling the request."
+          }
+        }
+      }
+    },
+    "/upload": {
+      "post": {
+        "tags": [
+          "File transfer"
+        ],
+        "summary": "Queue a file for upload to the DataPlatform",
+        "description": "Submit a file to the device to be queued for transfer to the DataPlatform. The uploaded filename is sanitized, and the file is then stored persistently on the device until it has been successfully transferred to the DataPlatform (this response only confirms the file was received and queued — it does not confirm the DataPlatform transfer itself). If the upload is repeatedly interrupted or currently not possible, the device keeps retrying to send queued files to the DataPlatform (subject to the `CFG_OPTION_BOOL_DP_AUTO_UPLOAD_ENABLED` configuration option being enabled). There is no application-level file size limit; practical limits are disk space and connection timeout.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X POST \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -F \"file=@./update-file.bin\" \\\n    \"https://192.168.82.1/upload\"\n```",
+        "operationId": "uploadFile",
+        "requestBody": {
+          "required": true,
+          "description": "The file to upload.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/MultipartFileUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "**OK**  \nFile received, sanitized and stored. Response body is always empty."
+          },
+          "400": {
+            "description": "**Bad Request**  \nThe multipart part was not named `file`, the filename was missing/empty, or the multipart body was otherwise malformed."
+          },
+          "401": {
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
+          },
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `POST` is rejected unconditionally for this resource."
+          },
+          "500": {
+            "description": "**Internal Server Error**  \nOut of memory, or the device failed to create/write the file on disk or move it into the monitored upload location."
+          }
+        }
+      }
+    },
+    "/config": {
+      "post": {
+        "tags": [
+          "Configuration Update"
+        ],
+        "summary": "Upload a configuration update file",
+        "description": "Upload a configuration file to be applied to the device. This is a distinct, bare top-level path — **not** the same resource as `GET /api/config` (which only reads current configuration values over JSON). Uploading a file here triggers the same process as applying a configuration update through the CANlink mobile 10000's WebUI.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X POST \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -F \"file=@./device-config.clm\" \\\n    \"https://192.168.82.1/config\"\n```",
+        "operationId": "uploadConfig",
+        "requestBody": {
+          "required": true,
+          "description": "The configuration file to apply.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/MultipartFileUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "**OK**  \nConfiguration file received and successfully applied. Response body is always empty."
+          },
+          "400": {
+            "description": "**Bad Request**  \nThe multipart part was not named `file`, the filename was missing/empty, or the multipart body was otherwise malformed."
+          },
+          "401": {
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
+          },
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `POST` is rejected unconditionally for this resource."
+          },
+          "500": {
+            "description": "**Internal Server Error**  \nThe device failed to save the uploaded file, failed to parse/wrap it as a configuration update, or failed to apply it."
+          }
+        }
+      }
+    },
+    "/firmware": {
+      "post": {
+        "tags": [
+          "Firmware Update"
+        ],
+        "summary": "Push a firmware update image",
+        "description": "Upload a `.swu` firmware image to flash onto the CANlink mobile 10000. **A `200` response only confirms the image was fully transferred to the device — it does not confirm that flashing itself succeeded.** Track the actual firmware update progress via `GET /api/state-firmware-update`; on success, the device reboots into the new firmware. If a firmware update is already in progress, the request is rejected immediately. There is no application-level file size limit; the `Content-Length` header is used only to compute a progress percentage, not to reject oversized bodies.\n\nAll examples assume HTTP Basic Authentication (`--user admin:yourPassword`) and a self-signed TLS certificate on the device, hence `--insecure`.\n\n```sh\ncurl -X POST \\\n    --insecure \\\n    --user \"admin:yourPassword\" \\\n    -F \"file=@./firmware-image.swu\" \\\n    \"https://192.168.82.1/firmware\"\n```",
+        "operationId": "uploadFirmware",
+        "requestBody": {
+          "required": true,
+          "description": "The firmware image (.swu) to flash.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/MultipartFileUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "**OK**  \nFirmware image fully received and accepted for flashing. Response body is always empty; track the actual flashing result via `GET /api/state-firmware-update`."
+          },
+          "400": {
+            "description": "**Bad Request**  \nThe multipart part was not named `file`, or the multipart body was otherwise malformed."
+          },
+          "401": {
+            "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
+          },
+          "405": {
+            "description": "**Method Not Allowed**  \nAny HTTP method other than `POST` is rejected unconditionally for this resource."
+          },
+          "500": {
+            "description": "**Internal Server Error**  \nA firmware update was already in progress, the device could not allocate resources for the transfer, writing the received image to disk failed, or the device could not enter the flashing stage after the image was fully received."
           }
         }
       }
@@ -275,22 +652,671 @@
       "basicAuth": {
         "type": "http",
         "scheme": "basic",
-        "description": "See [Basic Authentication](#section/General-properties)"
+        "description": "See [General properties](#section/General-properties/Access). HTTP Basic Authentication. The required user is `api` or `admin`. On failure the device returns `401 Unauthorized`. No `WWW-Authenticate` realm is documented."
       }
     },
     "schemas": {
-      "Files": {
-        "description": "The resource model for File transfer API consist of generic top level object data with `items` collection of files in the downloads location.\n",
+      "WakeUpReason": {
+        "type": "string",
+        "description": "Reason the device most recently woke up.",
+        "enum": [
+          "WAKE_UP_REASON_CLAMP30",
+          "WAKE_UP_REASON_CLAMP15",
+          "WAKE_UP_REASON_CAN1",
+          "WAKE_UP_REASON_CAN2",
+          "WAKE_UP_REASON_CAN3",
+          "WAKE_UP_REASON_ACCELEROMETER",
+          "WAKE_UP_REASON_RTC_ALARM",
+          "WAKE_UP_REASON_RTC_INTERVAL",
+          "WAKE_UP_REASON_REBOOT"
+        ]
+      },
+      "DeviceInfo": {
         "type": "object",
+        "description": "Identity and hardware/firmware information for this device.",
+        "required": [
+          "oem_variant",
+          "api_compatibility",
+          "hardware_version",
+          "wake_up_reason",
+          "firmware_version",
+          "firmware_update_time_ms",
+          "serial_number"
+        ],
+        "properties": {
+          "oem_variant": {
+            "type": "string",
+            "example": "standard"
+          },
+          "api_compatibility": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 65535,
+            "example": 0
+          },
+          "hardware_version": {
+            "type": "string",
+            "description": "Hardware version and product code, space separated.",
+            "example": "Hw 0.0 469"
+          },
+          "wake_up_reason": {
+            "$ref": "#/components/schemas/WakeUpReason"
+          },
+          "firmware_version": {
+            "type": "string",
+            "example": "x.y.z"
+          },
+          "firmware_update_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch timestamp in milliseconds of the last firmware update.",
+            "example": 9999999
+          },
+          "serial_number": {
+            "type": "string",
+            "example": "SN123456"
+          }
+        }
+      },
+      "DeviceInfoResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
         "properties": {
           "data": {
             "type": "object",
+            "required": [
+              "items"
+            ],
             "properties": {
               "items": {
-                "description": "Collection of the transferred files",
                 "type": "array",
+                "description": "Response items.",
                 "items": {
-                  "$ref": "#/components/schemas/File"
+                  "$ref": "#/components/schemas/DeviceInfo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ConfigOptionName": {
+        "type": "string",
+        "enum": [
+          "CFG_OPTION_STR_DP_CU_ID",
+          "CFG_OPTION_BOOL_DP_AUTO_UPLOAD_ENABLED",
+          "CFG_OPTION_BOOL_ACCESS_LOCAL_UPLOAD_ENABLED",
+          "CFG_OPTION_BOOL_IF_MODEM_ENABLED",
+          "CFG_OPTION_BOOL_IF_MODEM_AUTOCONNECT",
+          "CFG_OPTION_STR_IF_MODEM_APN",
+          "CFG_OPTION_BOOL_IF_ETHERNET_ENABLED",
+          "CFG_OPTION_BOOL_IF_ETHERNET_AUTOCONNECT",
+          "CFG_OPTION_STR_IF_ETHERNET_IPV4_ADDRESS",
+          "CFG_OPTION_STR_IF_ETHERNET_IPV4_METHOD",
+          "CFG_OPTION_STR_IF_ETHERNET_IPV4_DHCP_FIRST_ADDRESS",
+          "CFG_OPTION_STR_IF_ETHERNET_IPV4_DHCP_LAST_ADDRESS",
+          "CFG_OPTION_BOOL_IF_WIFI_ENABLED",
+          "CFG_OPTION_BOOL_IF_WIFI_AUTOCONNECT",
+          "CFG_OPTION_UINT32_IF_WIFI_CHANNEL",
+          "CFG_OPTION_STR_IF_WIFI_BAND",
+          "CFG_OPTION_BOOL_IF_WIFI_HIDDEN_SSID",
+          "CFG_OPTION_BYTES_IF_WIFI_SSID",
+          "CFG_OPTION_BYTES_IF_WIFI_BSSID",
+          "CFG_OPTION_STR_IF_WIFI_MODE",
+          "CFG_OPTION_STR_IF_WIFI_SECURITY_KEY_MANAGEMENT",
+          "CFG_OPTION_STR_IF_WIFI_IPV4_ADDRESS",
+          "CFG_OPTION_STR_IF_WIFI_IPV4_METHOD",
+          "CFG_OPTION_STR_IF_WIFI_IPV4_DHCP_FIRST_ADDRESS",
+          "CFG_OPTION_STR_IF_WIFI_IPV4_DHCP_LAST_ADDRESS",
+          "CFG_OPTION_BOOL_GNSS_ENABLED",
+          "CFG_OPTION_BOOL_GNSS_GLONASS_ENABLED",
+          "CFG_OPTION_BOOL_GNSS_BEIDOU_ENABLED",
+          "CFG_OPTION_BOOL_GNSS_GALILEO_ENABLED",
+          "CFG_OPTION_STR_DATETIME_TIMEZONE",
+          "CFG_OPTION_UINT16_CFG_VERSION",
+          "CFG_OPTION_BOOL_PWR_SLEEP_MODE_ENABLED",
+          "CFG_OPTION_BOOL_PWR_TRANSPORT_MODE_ENABLED",
+          "CFG_OPTION_UINT16_API_COMPATIBILITY",
+          "CFG_OPTION_UINT32_IF_MODEM_MTU",
+          "CFG_OPTION_BOOL_IF_BRIDGE_ENABLED",
+          "CFG_OPTION_STR_IF_BRIDGE_WIFI_BAND",
+          "CFG_OPTION_BOOL_IF_BRIDGE_WIFI_HIDDEN_SSID",
+          "CFG_OPTION_BYTES_IF_BRIDGE_WIFI_SSID",
+          "CFG_OPTION_BYTES_IF_BRIDGE_WIFI_BSSID",
+          "CFG_OPTION_STR_IF_BRIDGE_WIFI_SECURITY_KEY_MANAGEMENT",
+          "CFG_OPTION_STR_IF_BRIDGE_IPV4_ADDRESS",
+          "CFG_OPTION_STR_IF_BRIDGE_IPV4_METHOD",
+          "CFG_OPTION_STR_IF_BRIDGE_IPV4_DHCP_FIRST_ADDRESS",
+          "CFG_OPTION_STR_IF_BRIDGE_IPV4_DHCP_LAST_ADDRESS"
+        ],
+        "description": "Name of the configuration option to read (exact match against the internal option table). If omitted, all supported options are returned (subject to the hidden/dynamic rules described below).\n\n| option | type | requires `group_name` | hidden when JSON-over-HTTP access is enabled |\n|---|---|---|---|\n| `CFG_OPTION_STR_DP_CU_ID` | string | no | yes |\n| `CFG_OPTION_BOOL_DP_AUTO_UPLOAD_ENABLED` | boolean | no | no |\n| `CFG_OPTION_BOOL_ACCESS_LOCAL_UPLOAD_ENABLED` | boolean | no | no |\n| `CFG_OPTION_BOOL_IF_MODEM_ENABLED` | boolean | no | no |\n| `CFG_OPTION_BOOL_IF_MODEM_AUTOCONNECT` | boolean | yes | no |\n| `CFG_OPTION_STR_IF_MODEM_APN` | string | yes | no |\n| `CFG_OPTION_BOOL_IF_ETHERNET_ENABLED` | boolean | no | no |\n| `CFG_OPTION_BOOL_IF_ETHERNET_AUTOCONNECT` | boolean | yes | no |\n| `CFG_OPTION_STR_IF_ETHERNET_IPV4_ADDRESS` | string | yes | no |\n| `CFG_OPTION_STR_IF_ETHERNET_IPV4_METHOD` | string | yes | no |\n| `CFG_OPTION_STR_IF_ETHERNET_IPV4_DHCP_FIRST_ADDRESS` | string | yes | no |\n| `CFG_OPTION_STR_IF_ETHERNET_IPV4_DHCP_LAST_ADDRESS` | string | yes | no |\n| `CFG_OPTION_BOOL_IF_WIFI_ENABLED` | boolean | no | no |\n| `CFG_OPTION_BOOL_IF_WIFI_AUTOCONNECT` | boolean | yes | no |\n| `CFG_OPTION_UINT32_IF_WIFI_CHANNEL` | integer | yes | no |\n| `CFG_OPTION_STR_IF_WIFI_BAND` | string | yes | no |\n| `CFG_OPTION_BOOL_IF_WIFI_HIDDEN_SSID` | boolean | yes | no |\n| `CFG_OPTION_BYTES_IF_WIFI_SSID` | string | yes | no |\n| `CFG_OPTION_BYTES_IF_WIFI_BSSID` | string | yes | yes |\n| `CFG_OPTION_STR_IF_WIFI_MODE` | string | yes | no |\n| `CFG_OPTION_STR_IF_WIFI_SECURITY_KEY_MANAGEMENT` | string | yes | yes |\n| `CFG_OPTION_STR_IF_WIFI_IPV4_ADDRESS` | string | yes | no |\n| `CFG_OPTION_STR_IF_WIFI_IPV4_METHOD` | string | yes | no |\n| `CFG_OPTION_STR_IF_WIFI_IPV4_DHCP_FIRST_ADDRESS` | string | yes | no |\n| `CFG_OPTION_STR_IF_WIFI_IPV4_DHCP_LAST_ADDRESS` | string | yes | no |\n| `CFG_OPTION_BOOL_GNSS_ENABLED` | boolean | no | no |\n| `CFG_OPTION_BOOL_GNSS_GLONASS_ENABLED` | boolean | no | no |\n| `CFG_OPTION_BOOL_GNSS_BEIDOU_ENABLED` | boolean | no | no |\n| `CFG_OPTION_BOOL_GNSS_GALILEO_ENABLED` | boolean | no | no |\n| `CFG_OPTION_STR_DATETIME_TIMEZONE` | string | no | no |\n| `CFG_OPTION_UINT16_CFG_VERSION` | integer | no | no |\n| `CFG_OPTION_BOOL_PWR_SLEEP_MODE_ENABLED` | boolean | no | no |\n| `CFG_OPTION_BOOL_PWR_TRANSPORT_MODE_ENABLED` | boolean | no | no |\n| `CFG_OPTION_UINT16_API_COMPATIBILITY` | integer | no | no |\n| `CFG_OPTION_UINT32_IF_MODEM_MTU` | integer | yes | no |\n| `CFG_OPTION_BOOL_IF_BRIDGE_ENABLED` | boolean | no | no |\n| `CFG_OPTION_STR_IF_BRIDGE_WIFI_BAND` | string | no | no |\n| `CFG_OPTION_BOOL_IF_BRIDGE_WIFI_HIDDEN_SSID` | boolean | no | no |\n| `CFG_OPTION_BYTES_IF_BRIDGE_WIFI_SSID` | string | no | no |\n| `CFG_OPTION_BYTES_IF_BRIDGE_WIFI_BSSID` | string | no | yes |\n| `CFG_OPTION_STR_IF_BRIDGE_WIFI_SECURITY_KEY_MANAGEMENT` | string | no | yes |\n| `CFG_OPTION_STR_IF_BRIDGE_IPV4_ADDRESS` | string | no | no |\n| `CFG_OPTION_STR_IF_BRIDGE_IPV4_METHOD` | string | no | no |\n| `CFG_OPTION_STR_IF_BRIDGE_IPV4_DHCP_FIRST_ADDRESS` | string | no | no |\n| `CFG_OPTION_STR_IF_BRIDGE_IPV4_DHCP_LAST_ADDRESS` | string | no | no |"
+      },
+      "ConfigItem": {
+        "type": "object",
+        "required": [
+          "option",
+          "value"
+        ],
+        "properties": {
+          "option": {
+            "$ref": "#/components/schemas/ConfigOptionName"
+          },
+          "group_name": {
+            "type": "string",
+            "description": "Name of the configuration profile (e.g. an Ethernet/WiFi/modem connection profile) this value belongs to. Present only for options belonging to a \"dynamic\" (profile-based) configuration group.",
+            "example": "Test group"
+          },
+          "value": {
+            "description": "The option's value. Type depends on the option: `boolean`, `string`, `integer`, `number`, or a base64-encoded string for byte-array options (`CFG_OPTION_BYTES_*`, e.g. WiFi SSID/BSSID).",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "example": true
+          }
+        }
+      },
+      "ConfigResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "description": "Response items.",
+                "items": {
+                  "$ref": "#/components/schemas/ConfigItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "StateSystem": {
+        "type": "object",
+        "required": [
+          "uptime"
+        ],
+        "properties": {
+          "uptime": {
+            "type": "integer",
+            "format": "int64",
+            "description": "System uptime in seconds.",
+            "example": 0
+          }
+        }
+      },
+      "StateSystemResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "description": "Response items.",
+                "items": {
+                  "$ref": "#/components/schemas/StateSystem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "StateServer": {
+        "type": "object",
+        "required": [
+          "connected"
+        ],
+        "properties": {
+          "connected": {
+            "type": "boolean",
+            "description": "Whether the device currently has an active connection to the DataPlatform.",
+            "example": true
+          }
+        }
+      },
+      "StateServerResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "description": "Response items.",
+                "items": {
+                  "$ref": "#/components/schemas/StateServer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "NetworkType": {
+        "type": "string",
+        "enum": [
+          "NETWORK_TYPE_MODEM",
+          "NETWORK_TYPE_ETHERNET",
+          "NETWORK_TYPE_WIFI",
+          "NETWORK_TYPE_BRIDGE"
+        ]
+      },
+      "NetworkIfState": {
+        "type": "string",
+        "enum": [
+          "NETWORK_IF_STATE_UNKNOWN",
+          "NETWORK_IF_STATE_DISABLED",
+          "NETWORK_IF_STATE_DISCONNECTED",
+          "NETWORK_IF_STATE_ACTIVATING",
+          "NETWORK_IF_STATE_ACTIVATED",
+          "NETWORK_IF_STATE_FAILED"
+        ]
+      },
+      "NetworkStateDetail": {
+        "type": "object",
+        "description": "Omitted entirely when there is no state to report.",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/NetworkIfState"
+          },
+          "description": {
+            "type": "string"
+          },
+          "timestamp_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch timestamp in milliseconds. Only present when non-zero."
+          }
+        }
+      },
+      "NetworkConnection": {
+        "type": "object",
+        "description": "Present only when the interface has connection details to report.",
+        "properties": {
+          "active_profile": {
+            "type": "string",
+            "example": "Modem Test Connection"
+          },
+          "ip": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "CIDR-notation IPv4 addresses. Omitted if empty.",
+            "example": [
+              "10.0.0.1/24"
+            ]
+          },
+          "gateway": {
+            "type": "string",
+            "description": "Gateway address, CIDR-suffixed if a prefix is known. Omitted if empty.",
+            "example": "192.168.0.1"
+          },
+          "dhcp_first_addr": {
+            "type": "string",
+            "description": "Omitted if empty."
+          },
+          "dhcp_last_addr": {
+            "type": "string",
+            "description": "Omitted if empty."
+          },
+          "dns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Omitted if empty.",
+            "example": [
+              "8.8.4.4"
+            ]
+          }
+        }
+      },
+      "NetworkInterface": {
+        "type": "object",
+        "description": "Present only when the interface has details to report.",
+        "properties": {
+          "modem_signal_quality": {
+            "type": "integer",
+            "description": "Only present for the modem interface.",
+            "example": 50
+          },
+          "ethernet_carrier": {
+            "type": "boolean",
+            "description": "Only present for the Ethernet interface."
+          },
+          "current_state": {
+            "$ref": "#/components/schemas/NetworkStateDetail"
+          },
+          "last_error_state": {
+            "$ref": "#/components/schemas/NetworkStateDetail"
+          }
+        }
+      },
+      "NetworkState": {
+        "type": "object",
+        "required": [
+          "type",
+          "active",
+          "wan"
+        ],
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/NetworkType"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "connection": {
+            "$ref": "#/components/schemas/NetworkConnection"
+          },
+          "interface": {
+            "$ref": "#/components/schemas/NetworkInterface"
+          },
+          "wan": {
+            "type": "boolean",
+            "description": "True if this interface is the device's current WAN device."
+          }
+        }
+      },
+      "StateNetworkResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "description": "Response items.",
+                "items": {
+                  "$ref": "#/components/schemas/NetworkState"
+                }
+              }
+            }
+          }
+        }
+      },
+      "FirmwareUpdate": {
+        "type": "object",
+        "required": [
+          "firmware_version_before_update",
+          "firmware_update_time_ms",
+          "target_firmware_version",
+          "success"
+        ],
+        "properties": {
+          "firmware_version_before_update": {
+            "type": "string",
+            "example": "a.b.c"
+          },
+          "firmware_update_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "example": 6666666
+          },
+          "target_firmware_version": {
+            "type": "string",
+            "description": "Empty string if no update was in progress.",
+            "example": "x.y.z"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FirmwareUpdateResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "description": "Response items.",
+                "items": {
+                  "$ref": "#/components/schemas/FirmwareUpdate"
+                }
+              }
+            }
+          }
+        }
+      },
+      "FirmwareUpdateState": {
+        "type": "string",
+        "enum": [
+          "FIRMWARE_UPDATE_STATE_NONE",
+          "FIRMWARE_UPDATE_STATE_TRANSFERRING",
+          "FIRMWARE_UPDATE_STATE_FLASHING"
+        ]
+      },
+      "FirmwareUpdateSource": {
+        "type": "string",
+        "enum": [
+          "DATA_SOURCE_LOCAL",
+          "DATA_SOURCE_DATA_PORTAL"
+        ]
+      },
+      "StateFirmwareUpdate": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/FirmwareUpdateState"
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FirmwareUpdateSource"
+              }
+            ],
+            "description": "Present only while an update is in progress (`state != FIRMWARE_UPDATE_STATE_NONE`)."
+          },
+          "transfer_progress_percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Present only while an update is in progress.",
+            "example": 60
+          }
+        }
+      },
+      "StateFirmwareUpdateResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "description": "Response items.",
+                "items": {
+                  "$ref": "#/components/schemas/StateFirmwareUpdate"
+                }
+              }
+            }
+          }
+        }
+      },
+      "DateTime": {
+        "type": "object",
+        "required": [
+          "utc_seconds_from_epoch"
+        ],
+        "properties": {
+          "utc_seconds_from_epoch": {
+            "type": "integer",
+            "format": "int64",
+            "example": 123456789
+          }
+        }
+      },
+      "DateTimeResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "description": "Response items.",
+                "items": {
+                  "$ref": "#/components/schemas/DateTime"
+                }
+              }
+            }
+          }
+        }
+      },
+      "GnssFix": {
+        "type": "string",
+        "description": "Omitted entirely when there is no specific fix type to report (no fix, or a plain standard fix).",
+        "enum": [
+          "GNSS_FIX_DGPS",
+          "GNSS_FIX_RTK",
+          "GNSS_FIX_RTK_FLOAT",
+          "GNSS_FIX_DEAD_RECKONING",
+          "GNSS_FIX_GNSS_DEAD_RECKONING",
+          "GNSS_FIX_TIME_ONLY",
+          "GNSS_FIX_SIMULATED"
+        ]
+      },
+      "GnssFixMode": {
+        "type": "string",
+        "enum": [
+          "GNSS_FIX_MODE_NONE",
+          "GNSS_FIX_MODE_NOT_SEEN",
+          "GNSS_FIX_MODE_2D",
+          "GNSS_FIX_MODE_3D"
+        ]
+      },
+      "Gnss": {
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "If false, no other field is present."
+          },
+          "fix": {
+            "$ref": "#/components/schemas/GnssFix"
+          },
+          "fix_mode": {
+            "$ref": "#/components/schemas/GnssFixMode"
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch timestamp in seconds.",
+            "example": 123456
+          },
+          "num_satellites": {
+            "type": "integer",
+            "example": 8
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "example": 34.75
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "example": 12.34
+          },
+          "altitude": {
+            "type": "number",
+            "format": "double",
+            "example": 56.25
+          },
+          "speed": {
+            "type": "number",
+            "format": "double",
+            "example": 123.456
+          },
+          "track": {
+            "type": "number",
+            "format": "double",
+            "example": 1.2
+          }
+        }
+      },
+      "GnssResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "description": "Response items.",
+                "items": {
+                  "$ref": "#/components/schemas/Gnss"
                 }
               }
             }
@@ -298,8 +1324,8 @@
         }
       },
       "File": {
-        "description": "`File` resource represents a file downloaded onto the CANlink mobile 10000 device. It describes basic properties of the file, such as filename, size and timestamp of download. The `File` resource provides also a unique identifier in form of UUIDv5 derived from the filename. This identifier should be used as in API calls that require it as the identifier for referring to a given file.\n",
         "type": "object",
+        "description": "A `File` resource represents a file downloaded onto the CANlink mobile 10000 device. It describes basic properties of the file, such as filename, size and timestamp of download. The `File` resource provides also a unique identifier in form of UUIDv5 derived from the filename. This identifier should be used in API calls that require it as the identifier for referring to a given file.",
         "required": [
           "id",
           "filename",
@@ -310,26 +1336,124 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Unique indentifier in UUIDv5 format"
+            "description": "Unique identifier in UUIDv5 format.",
+            "example": "8c9890dd-2da4-54e1-886f-7a031884a5fa"
           },
           "filename": {
             "type": "string",
-            "example": "test0000.txt",
-            "description": "File name as received with the transfer request"
+            "description": "File name as received with the transfer request.",
+            "example": "update-file.bin"
           },
           "timestamp": {
             "type": "integer",
-            "format": "uint64",
-            "example": 1700501852,
-            "description": "Epoch timestamp in seconds"
+            "format": "int64",
+            "description": "Epoch timestamp in seconds.",
+            "example": 1713988747
           },
           "size": {
             "type": "integer",
-            "format": "uint64",
-            "example": 1024,
-            "description": "File size in bytes"
+            "format": "int64",
+            "description": "File size in bytes.",
+            "example": 87833753
           }
         }
+      },
+      "FilesResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "description": "Collection of files in the downloads location.",
+                "items": {
+                  "$ref": "#/components/schemas/File"
+                }
+              }
+            }
+          }
+        }
+      },
+      "MultipartFileUpload": {
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "The file to upload, as a multipart part named exactly `file`. Any other part name is rejected with `400 Bad Request`."
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "**Unauthorized**  \nMissing or invalid HTTP Basic Authentication credentials."
+      },
+      "NotFound": {
+        "description": "**Not Found**  \nUnknown `/api` resource, or (for `/api/downloads/{fileId}` variants) no file matches the given `fileId`."
+      },
+      "BadRequest": {
+        "description": "**Bad Request**  \nMalformed request, e.g. an invalid `fileId` UUID or an unsupported query parameter value."
+      },
+      "InternalServerError": {
+        "description": "**Internal Server Error**  \nThe device encountered an unexpected error while handling the request."
+      },
+      "MethodNotAllowed": {
+        "description": "**Method Not Allowed**  \nAny HTTP method other than the ones documented for this path (e.g. POST, PUT, PATCH) is rejected unconditionally for every `/api/*` resource."
+      },
+      "NoContent": {
+        "description": "**No Content**  \nRequest completed successfully; there is no response body."
+      }
+    },
+    "parameters": {
+      "ConfigOption": {
+        "name": "option",
+        "in": "query",
+        "required": false,
+        "description": "Filter to a single configuration option. See `ConfigOptionName` for the full list of valid values.",
+        "schema": {
+          "$ref": "#/components/schemas/ConfigOptionName"
+        }
+      },
+      "ConfigGroupName": {
+        "name": "group_name",
+        "in": "query",
+        "required": false,
+        "description": "Name of a configuration profile (dynamic/group-based option group, e.g. an Ethernet, WiFi or modem connection profile). Required when `option` refers to a profile-based option; if supplied without `option`, all profile-based options for that group are returned.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "Test group"
+      },
+      "NetworkType": {
+        "name": "type",
+        "in": "query",
+        "required": false,
+        "description": "Restrict the result to a single interface type. If omitted, all four interface types are returned (any type unsupported by the current hardware variant is silently skipped). If given explicitly and unsupported by the hardware, the request fails with `400`.",
+        "schema": {
+          "$ref": "#/components/schemas/NetworkType"
+        }
+      },
+      "FileId": {
+        "name": "fileId",
+        "in": "path",
+        "required": true,
+        "description": "UUIDv5 of the file.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "example": "8c9890dd-2da4-54e1-886f-7a031884a5fa"
       }
     }
   }
