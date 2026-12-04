@@ -5,6 +5,7 @@ description = "CANlink mobile 10000"
 authors = [
   {name = "Proemion GmbH",email = "info@proemion.com"},
 ]
+license = "Apache-2.0"
 readme = "README.md"
 keywords = ["OpenAPI", "OpenAPI-Generator", "CANlink mobile 10000"]
 requires-python = ">=3.10"
@@ -17,7 +18,8 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/Proemion/clm10k_api_client"
+Repository = "https://github.com/Proemion/CANlink-Mobile-API-Clients"
+Issues = "https://github.com/Proemion/CANlink-Mobile-API-Clients/issues"
 
 [tool.poetry]
 requires-poetry = ">=2.0"
