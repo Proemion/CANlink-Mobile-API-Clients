@@ -1,0 +1,114 @@
+# Builds all packages on every PR and on main.
+# On a release tag it builds the packages of that tag and publishes them to PyPI
+# with Trusted Publishing (no API token). Release tags:
+#   clmprotowrapper-<version>  -> protobuf/clmprotowrapper
+#   clmprotoclient-<version>   -> protobuf/clmprotoclient
+#   rest-<version>             -> rest/clmrestclient and rest/clmrestclient_async
+# Each PyPI project has its own GitHub environment (pypi-<project>), see README.md.
+name: Build and publish
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags:
+      - "clmprotowrapper-*"
+      - "clmprotoclient-*"
+      - "rest-*"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Select packages
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.select.outputs.packages }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - id: select
+        # Assign first, so a failed version check fails the step
+        run: |
+          packages=$(python .github/scripts/select_packages.py)
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.package.pypi }}
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.plan.outputs.packages) }}
+    env:
+      PKG_DIR: ${{ matrix.package.dir }}
+      PKG_IMPORT: ${{ matrix.package.import }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Check clmapi_pb2.py matches clmapi.proto
+        if: matrix.package.dir == 'protobuf/clmprotowrapper'
+        run: |
+          python -m pip install -r "$PKG_DIR/requirements-build.txt"
+          python "$PKG_DIR/build.py"
+          git diff --exit-code -- "$PKG_DIR/clmprotowrapper/clmapi_pb2.py" \
+            || { echo "::error::clmapi_pb2.py is out of date. Run build.py and commit the result."; exit 1; }
+
+      - name: Build
+        run: |
+          python -m pip install build twine
+          python -m build "$PKG_DIR" --outdir dist/
+          python -m twine check --strict dist/*
+
+      - name: Check the wheel is pure Python
+        # PyPI rejects wheels with a linux_* platform tag
+        run: |
+          for wheel in dist/*.whl; do
+            case "$wheel" in
+              *-none-any.whl) ;;
+              *) echo "::error::$wheel is not a pure Python wheel"; exit 1 ;;
+            esac
+          done
+
+      - name: Install and import
+        run: |
+          python -m pip install dist/*.whl
+          python -c "import importlib, os; importlib.import_module(os.environ['PKG_IMPORT'])"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-${{ matrix.package.pypi }}
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish ${{ matrix.package.pypi }}
+    needs: [plan, build]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.plan.outputs.packages) }}
+    environment:
+      name: pypi-${{ matrix.package.pypi }}
+      url: https://pypi.org/project/${{ matrix.package.pypi }}/
+    permissions:
+      id-token: write # Trusted Publishing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-${{ matrix.package.pypi }}
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
