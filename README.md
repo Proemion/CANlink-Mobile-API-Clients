@@ -17,14 +17,9 @@ All packages are on PyPI. For usage of the protobuf packages, see the README in 
 For the REST clients (install, usage and generate), see [rest/README.md](rest/README.md).
 
 ## Releases
-The GitHub Actions workflow [publish.yml](.github/workflows/publish.yml) builds all packages on every PR. On a
-release tag it publishes the packages of that tag to PyPI.
-
-| Tag                         | Publishes                                 |
-|-----------------------------|-------------------------------------------|
-| `clmprotowrapper-<version>` | `clmprotowrapper`                         |
-| `clmprotoclient-<version>`  | `clmprotoclient`                          |
-| `clmrestclient-<version>`   | `clmrestclient` and `clmrestclient-async` |
+The GitHub Actions workflow [publish.yml](.github/workflows/publish.yml) builds and tests all packages on every PR and
+on every merge to `main`. When a GitHub release is published, it publishes every package whose version in
+`pyproject.toml` is not on PyPI yet. So one release can contain several packages.
 
 **Versioning:** `clmprotowrapper` and the REST clients follow the firmware API version they are generated from. So the
 first three numbers are the API version, for example `3.4.0`. If only the packaging needs a fix (for example a wrong
@@ -32,16 +27,22 @@ dependency) and the API stays the same, add or increase a fourth number: `3.4.0.
 [recommended way](https://packaging.python.org/en/latest/specifications/version-specifiers/#post-releases) for such
 fixes. `clmprotoclient` has its own version.
 
-To release a package:
-1. Bump the version in its `pyproject.toml` (for the REST clients in both `pyproject.toml` files) and merge the PR.
-2. Tag the merge commit on `main` and push the tag, for example:
-    ```
-    git tag clmprotowrapper-3.4.0.1
-    git push origin clmprotowrapper-3.4.0.1
-    ```
-   You can also create a GitHub release with this tag instead.
-3. The workflow checks that the tag version matches the version in `pyproject.toml`, builds the package and then waits
-   for approval in the GitHub environment `pypi-<project>`. Once approved, it uploads to PyPI.
+To release:
+1. In a PR, bump the version in the `pyproject.toml` of each package you want to release. The two REST clients always
+   have the same version, so bump both. Merge the PR.
+2. On GitHub, go to **Releases** → **Draft a new release**. Create a new tag on `main`, for example `v3.5.0` for
+   firmware 3.5.0. In the title and notes, list the packages and versions in this release. Then **Publish release**.
+3. The workflow checks which package versions are not on PyPI yet (see the run summary), builds them and then waits for
+   approval in the GitHub environment `pypi-<project>` (**Actions** tab → the run → **Review deployments**).
+4. Once approved, it uploads to PyPI. If the release contains no new version at all, the workflow fails instead, since
+   a version bump was probably forgotten.
+
+**For example**, for a new firmware 3.5.0 you update `clmapi.proto` and `openapi.json`, regenerate, and bump
+`clmprotowrapper` and both REST clients to `3.5.0` in one PR. The release `v3.5.0` then publishes those three and
+skips `clmprotoclient`, since its version is already on PyPI.
+
+CI also checks every PR: if `clmapi.proto` or `openapi.json` changed, the packages generated from it need a higher
+version. So a spec change cannot reach `main` without a version bump for all packages generated from it.
 
 ### One-time setup
 Needed once per PyPI project, for example when a new package is added.
@@ -49,7 +50,8 @@ Needed once per PyPI project, for example when a new package is added.
   workflow `publish.yml` and environment `pypi-<project>` (for example `pypi-clmrestclient-async`). So no API token is
   stored anywhere. For a project that does not exist on PyPI yet, add it as a "pending publisher".
 - **GitHub:** one environment per PyPI project (`pypi-clmprotowrapper`, `pypi-clmprotoclient`, `pypi-clmrestclient`,
-  `pypi-clmrestclient-async`) with required reviewers, and deployments limited to the release tags above.
+  `pypi-clmrestclient-async`) with required reviewers. Under deployment branches and tags, allow tags only (tag
+  pattern `*`): a release runs on its tag, not on `main`, so a rule for `main` alone would block every release.
 
 ## Contribution Guidelines
 - The main branch is protected to ensure stability. Direct pushes are not allowed.
