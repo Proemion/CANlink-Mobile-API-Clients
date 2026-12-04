@@ -81,5 +81,5 @@ openapi-generator-cli only reads it from the current folder.
    Both scripts should run without exceptions.
 
 ## Release
-Both clients are released together with the tag `rest-<version>`, for example `rest-3.4.0`. The version must match
-the version in the two `pyproject.toml` files. See [Releases](../README.md#releases) for the steps.
+Both clients are released together with the tag `clmrestclient-<version>`, for example `clmrestclient-3.4.0`. The
+version must match the version in the two `pyproject.toml` files. See [Releases](../README.md#releases) for the steps.
