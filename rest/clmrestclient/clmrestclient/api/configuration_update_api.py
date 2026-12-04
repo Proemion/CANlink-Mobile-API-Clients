@@ -18,12 +18,12 @@ from typing_extensions import Annotated
 from pydantic import Field, StrictBytes, StrictStr
 from typing import Optional, Tuple, Union
 from typing_extensions import Annotated
-from clm10k_api_client.models.config_option_name import ConfigOptionName
-from clm10k_api_client.models.config_response import ConfigResponse
+from clmrestclient.models.config_option_name import ConfigOptionName
+from clmrestclient.models.config_response import ConfigResponse
 
-from clm10k_api_client.api_client import ApiClient, RequestSerialized
-from clm10k_api_client.api_response import ApiResponse
-from clm10k_api_client.rest import RESTResponseType
+from clmrestclient.api_client import ApiClient, RequestSerialized
+from clmrestclient.api_response import ApiResponse
+from clmrestclient.rest import RESTResponseType
 
 
 class ConfigurationUpdateApi:

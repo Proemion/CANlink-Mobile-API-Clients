@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```python
-from clm10k_api_client_async.models.state_system_response import StateSystemResponse
+from clmrestclient_async.models.state_system_response import StateSystemResponse
 
 # TODO update the JSON string below
 json = "{}"

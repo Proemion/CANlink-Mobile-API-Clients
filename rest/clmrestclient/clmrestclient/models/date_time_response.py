@@ -19,7 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict
 from typing import Any, ClassVar, Dict, List
-from clm10k_api_client.models.date_time_response_data import DateTimeResponseData
+from clmrestclient.models.date_time_response_data import DateTimeResponseData
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python

@@ -15,12 +15,12 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from clm10k_api_client.models.date_time_response import DateTimeResponse
-from clm10k_api_client.models.device_info_response import DeviceInfoResponse
+from clmrestclient.models.date_time_response import DateTimeResponse
+from clmrestclient.models.device_info_response import DeviceInfoResponse
 
-from clm10k_api_client.api_client import ApiClient, RequestSerialized
-from clm10k_api_client.api_response import ApiResponse
-from clm10k_api_client.rest import RESTResponseType
+from clmrestclient.api_client import ApiClient, RequestSerialized
+from clmrestclient.api_response import ApiResponse
+from clmrestclient.rest import RESTResponseType
 
 
 class DeviceApi:

@@ -1,5 +1,5 @@
 [project]
-name = "clm10k_api_client_async"
+name = "clmrestclient_async"
 version = "3.4.0"
 description = "CANlink mobile 10000"
 authors = [
@@ -42,7 +42,7 @@ extension-pkg-whitelist = "pydantic"
 
 [tool.mypy]
 files = [
-  "clm10k_api_client_async",
+  "clmrestclient_async",
   #"test",  # auto-generated tests
   "tests", # hand-written tests
 ]
@@ -80,7 +80,7 @@ disallow_any_generics = true
 
 [[tool.mypy.overrides]]
 module = [
-  "clm10k_api_client_async.configuration",
+  "clmrestclient_async.configuration",
 ]
 warn_unused_ignores = true
 strict_equality = true

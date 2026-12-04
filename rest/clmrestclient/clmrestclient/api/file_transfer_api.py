@@ -19,11 +19,11 @@ from pydantic import Field, StrictBytes, StrictStr
 from typing import Tuple, Union
 from typing_extensions import Annotated
 from uuid import UUID
-from clm10k_api_client.models.files_response import FilesResponse
+from clmrestclient.models.files_response import FilesResponse
 
-from clm10k_api_client.api_client import ApiClient, RequestSerialized
-from clm10k_api_client.api_response import ApiResponse
-from clm10k_api_client.rest import RESTResponseType
+from clmrestclient.api_client import ApiClient, RequestSerialized
+from clmrestclient.api_response import ApiResponse
+from clmrestclient.rest import RESTResponseType
 
 
 class FileTransferApi:

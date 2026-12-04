@@ -1,4 +1,4 @@
-# clm10k_api_client.ConfigurationUpdateApi
+# clmrestclient.ConfigurationUpdateApi
 
 All URIs are relative to *https://192.168.82.1*
 
@@ -40,15 +40,15 @@ curl -X GET \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client
-from clm10k_api_client.models.config_option_name import ConfigOptionName
-from clm10k_api_client.models.config_response import ConfigResponse
-from clm10k_api_client.rest import ApiException
+import clmrestclient
+from clmrestclient.models.config_option_name import ConfigOptionName
+from clmrestclient.models.config_response import ConfigResponse
+from clmrestclient.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client.Configuration(
+configuration = clmrestclient.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -58,16 +58,16 @@ configuration = clm10k_api_client.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client.Configuration(
+configuration = clmrestclient.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-with clm10k_api_client.ApiClient(configuration) as api_client:
+with clmrestclient.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client.ConfigurationUpdateApi(api_client)
-    option = clm10k_api_client.ConfigOptionName() # ConfigOptionName | Filter to a single configuration option. See `ConfigOptionName` for the full list of valid values. (optional)
+    api_instance = clmrestclient.ConfigurationUpdateApi(api_client)
+    option = clmrestclient.ConfigOptionName() # ConfigOptionName | Filter to a single configuration option. See `ConfigOptionName` for the full list of valid values. (optional)
     group_name = 'Test group' # str | Name of a configuration profile (dynamic/group-based option group, e.g. an Ethernet, WiFi or modem connection profile). Required when `option` refers to a profile-based option; if supplied without `option`, all profile-based options for that group are returned. (optional)
 
     try:
@@ -137,13 +137,13 @@ curl -X POST \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client
-from clm10k_api_client.rest import ApiException
+import clmrestclient
+from clmrestclient.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client.Configuration(
+configuration = clmrestclient.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -153,15 +153,15 @@ configuration = clm10k_api_client.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client.Configuration(
+configuration = clmrestclient.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-with clm10k_api_client.ApiClient(configuration) as api_client:
+with clmrestclient.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client.ConfigurationUpdateApi(api_client)
+    api_instance = clmrestclient.ConfigurationUpdateApi(api_client)
     file = None # bytes | The file to upload, as a multipart part named exactly `file`. Any other part name is rejected with `400 Bad Request`.
 
     try:

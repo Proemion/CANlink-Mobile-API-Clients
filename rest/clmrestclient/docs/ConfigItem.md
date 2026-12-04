@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```python
-from clm10k_api_client.models.config_item import ConfigItem
+from clmrestclient.models.config_item import ConfigItem
 
 # TODO update the JSON string below
 json = "{}"

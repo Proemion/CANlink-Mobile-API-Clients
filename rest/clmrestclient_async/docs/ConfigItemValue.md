@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```python
-from clm10k_api_client_async.models.config_item_value import ConfigItemValue
+from clmrestclient_async.models.config_item_value import ConfigItemValue
 
 # TODO update the JSON string below
 json = "{}"

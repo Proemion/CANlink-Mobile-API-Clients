@@ -1,4 +1,4 @@
-# clm10k_api_client_async.FirmwareUpdateApi
+# clmrestclient_async.FirmwareUpdateApi
 
 All URIs are relative to *https://192.168.82.1*
 
@@ -31,14 +31,14 @@ curl -X GET \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client_async
-from clm10k_api_client_async.models.firmware_update_response import FirmwareUpdateResponse
-from clm10k_api_client_async.rest import ApiException
+import clmrestclient_async
+from clmrestclient_async.models.firmware_update_response import FirmwareUpdateResponse
+from clmrestclient_async.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -48,15 +48,15 @@ configuration = clm10k_api_client_async.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-async with clm10k_api_client_async.ApiClient(configuration) as api_client:
+async with clmrestclient_async.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.FirmwareUpdateApi(api_client)
+    api_instance = clmrestclient_async.FirmwareUpdateApi(api_client)
 
     try:
         # Get last firmware update result
@@ -119,14 +119,14 @@ curl -X GET \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client_async
-from clm10k_api_client_async.models.state_firmware_update_response import StateFirmwareUpdateResponse
-from clm10k_api_client_async.rest import ApiException
+import clmrestclient_async
+from clmrestclient_async.models.state_firmware_update_response import StateFirmwareUpdateResponse
+from clmrestclient_async.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -136,15 +136,15 @@ configuration = clm10k_api_client_async.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-async with clm10k_api_client_async.ApiClient(configuration) as api_client:
+async with clmrestclient_async.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.FirmwareUpdateApi(api_client)
+    api_instance = clmrestclient_async.FirmwareUpdateApi(api_client)
 
     try:
         # Get state of firmware update progress
@@ -207,13 +207,13 @@ curl -X POST \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client_async
-from clm10k_api_client_async.rest import ApiException
+import clmrestclient_async
+from clmrestclient_async.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -223,15 +223,15 @@ configuration = clm10k_api_client_async.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-async with clm10k_api_client_async.ApiClient(configuration) as api_client:
+async with clmrestclient_async.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.FirmwareUpdateApi(api_client)
+    api_instance = clmrestclient_async.FirmwareUpdateApi(api_client)
     file = None # bytes | The file to upload, as a multipart part named exactly `file`. Any other part name is rejected with `400 Bad Request`.
 
     try:

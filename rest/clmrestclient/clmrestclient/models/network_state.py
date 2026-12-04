@@ -19,9 +19,9 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from typing import Any, ClassVar, Dict, List, Optional
-from clm10k_api_client.models.network_connection import NetworkConnection
-from clm10k_api_client.models.network_interface import NetworkInterface
-from clm10k_api_client.models.network_type import NetworkType
+from clmrestclient.models.network_connection import NetworkConnection
+from clmrestclient.models.network_interface import NetworkInterface
+from clmrestclient.models.network_type import NetworkType
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python

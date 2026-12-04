@@ -17,7 +17,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```python
-from clm10k_api_client.models.device_info import DeviceInfo
+from clmrestclient.models.device_info import DeviceInfo
 
 # TODO update the JSON string below
 json = "{}"

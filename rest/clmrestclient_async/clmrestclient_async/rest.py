@@ -20,7 +20,7 @@ from typing import Optional, Union
 
 import httpx
 
-from clm10k_api_client_async.exceptions import ApiException, ApiValueError
+from clmrestclient_async.exceptions import ApiException, ApiValueError
 
 RESTResponseType = httpx.Response
 

@@ -1,4 +1,4 @@
-# clm10k_api_client_async.FileTransferApi
+# clmrestclient_async.FileTransferApi
 
 All URIs are relative to *https://192.168.82.1*
 
@@ -33,13 +33,13 @@ curl -X DELETE \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client_async
-from clm10k_api_client_async.rest import ApiException
+import clmrestclient_async
+from clmrestclient_async.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -49,15 +49,15 @@ configuration = clm10k_api_client_async.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-async with clm10k_api_client_async.ApiClient(configuration) as api_client:
+async with clmrestclient_async.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.FileTransferApi(api_client)
+    api_instance = clmrestclient_async.FileTransferApi(api_client)
 
     try:
         # Remove all files from downloads directory
@@ -117,13 +117,13 @@ curl -X DELETE \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client_async
-from clm10k_api_client_async.rest import ApiException
+import clmrestclient_async
+from clmrestclient_async.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -133,15 +133,15 @@ configuration = clm10k_api_client_async.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-async with clm10k_api_client_async.ApiClient(configuration) as api_client:
+async with clmrestclient_async.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.FileTransferApi(api_client)
+    api_instance = clmrestclient_async.FileTransferApi(api_client)
     file_id = UUID('8c9890dd-2da4-54e1-886f-7a031884a5fa') # UUID | UUIDv5 of the file.
 
     try:
@@ -208,14 +208,14 @@ curl -X GET \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client_async
-from clm10k_api_client_async.models.files_response import FilesResponse
-from clm10k_api_client_async.rest import ApiException
+import clmrestclient_async
+from clmrestclient_async.models.files_response import FilesResponse
+from clmrestclient_async.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -225,15 +225,15 @@ configuration = clm10k_api_client_async.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-async with clm10k_api_client_async.ApiClient(configuration) as api_client:
+async with clmrestclient_async.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.FileTransferApi(api_client)
+    api_instance = clmrestclient_async.FileTransferApi(api_client)
     file_id = UUID('8c9890dd-2da4-54e1-886f-7a031884a5fa') # UUID | UUIDv5 of the file.
 
     try:
@@ -314,13 +314,13 @@ curl -X GET \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client_async
-from clm10k_api_client_async.rest import ApiException
+import clmrestclient_async
+from clmrestclient_async.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -330,15 +330,15 @@ configuration = clm10k_api_client_async.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-async with clm10k_api_client_async.ApiClient(configuration) as api_client:
+async with clmrestclient_async.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.FileTransferApi(api_client)
+    api_instance = clmrestclient_async.FileTransferApi(api_client)
     file_id = UUID('8c9890dd-2da4-54e1-886f-7a031884a5fa') # UUID | UUIDv5 of the file.
 
     try:
@@ -411,14 +411,14 @@ curl -X GET \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client_async
-from clm10k_api_client_async.models.files_response import FilesResponse
-from clm10k_api_client_async.rest import ApiException
+import clmrestclient_async
+from clmrestclient_async.models.files_response import FilesResponse
+from clmrestclient_async.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -428,15 +428,15 @@ configuration = clm10k_api_client_async.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-async with clm10k_api_client_async.ApiClient(configuration) as api_client:
+async with clmrestclient_async.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.FileTransferApi(api_client)
+    api_instance = clmrestclient_async.FileTransferApi(api_client)
 
     try:
         # List all files available in the downloads directory
@@ -499,13 +499,13 @@ curl -X POST \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client_async
-from clm10k_api_client_async.rest import ApiException
+import clmrestclient_async
+from clmrestclient_async.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -515,15 +515,15 @@ configuration = clm10k_api_client_async.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-async with clm10k_api_client_async.ApiClient(configuration) as api_client:
+async with clmrestclient_async.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.FileTransferApi(api_client)
+    api_instance = clmrestclient_async.FileTransferApi(api_client)
     file = None # bytes | The file to upload, as a multipart part named exactly `file`. Any other part name is rejected with `400 Bad Request`.
 
     try:

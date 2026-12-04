@@ -1,5 +1,5 @@
-import clm10k_api_client
-from clm10k_api_client.rest import ApiException
+import clmrestclient
+from clmrestclient.rest import ApiException
 from pprint import pprint
 import os
 import getpass
@@ -9,16 +9,16 @@ def main():
     password = getpass.getpass("Enter CLM10k password: ")
 
     # Defining the host is optional and defaults to https://192.168.82.1/api
-    configuration = clm10k_api_client.Configuration(
+    configuration = clmrestclient.Configuration(
         host = "https://localhost:8080",
         username = username,
         password = password,
     )
     configuration.verify_ssl = False
 
-    api_client = clm10k_api_client.ApiClient(configuration)
+    api_client = clmrestclient.ApiClient(configuration)
     # Create an instance of the API class
-    api_instance = clm10k_api_client.StateApi(api_client)
+    api_instance = clmrestclient.StateApi(api_client)
 
     try:
         # List all files available in the downloads directory.

@@ -19,7 +19,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```python
-from clm10k_api_client.models.gnss import Gnss
+from clmrestclient.models.gnss import Gnss
 
 # TODO update the JSON string below
 json = "{}"

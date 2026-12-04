@@ -19,8 +19,8 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional, Union
-from clm10k_api_client.models.gnss_fix import GnssFix
-from clm10k_api_client.models.gnss_fix_mode import GnssFixMode
+from clmrestclient.models.gnss_fix import GnssFix
+from clmrestclient.models.gnss_fix_mode import GnssFixMode
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python

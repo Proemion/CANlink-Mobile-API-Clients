@@ -193,7 +193,7 @@ class Configuration:
 
     Configure API client with HTTP basic authentication:
 
-conf = clm10k_api_client.Configuration(
+conf = clmrestclient.Configuration(
     username='the-user',
     password='the-password',
 )
@@ -281,7 +281,7 @@ conf = clm10k_api_client.Configuration(
         self.logger = {}
         """Logging Settings
         """
-        self.logger["package_logger"] = logging.getLogger("clm10k_api_client")
+        self.logger["package_logger"] = logging.getLogger("clmrestclient")
         self.logger["urllib3_logger"] = logging.getLogger("urllib3")
         self.logger_format = '%(asctime)s %(levelname)s %(message)s'
         """Log format

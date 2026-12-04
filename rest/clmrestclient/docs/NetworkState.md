@@ -14,7 +14,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```python
-from clm10k_api_client.models.network_state import NetworkState
+from clmrestclient.models.network_state import NetworkState
 
 # TODO update the JSON string below
 json = "{}"

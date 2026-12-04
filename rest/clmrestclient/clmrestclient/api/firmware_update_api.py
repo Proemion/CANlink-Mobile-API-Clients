@@ -18,12 +18,12 @@ from typing_extensions import Annotated
 from pydantic import Field, StrictBytes, StrictStr
 from typing import Tuple, Union
 from typing_extensions import Annotated
-from clm10k_api_client.models.firmware_update_response import FirmwareUpdateResponse
-from clm10k_api_client.models.state_firmware_update_response import StateFirmwareUpdateResponse
+from clmrestclient.models.firmware_update_response import FirmwareUpdateResponse
+from clmrestclient.models.state_firmware_update_response import StateFirmwareUpdateResponse
 
-from clm10k_api_client.api_client import ApiClient, RequestSerialized
-from clm10k_api_client.api_response import ApiResponse
-from clm10k_api_client.rest import RESTResponseType
+from clmrestclient.api_client import ApiClient, RequestSerialized
+from clmrestclient.api_response import ApiResponse
+from clmrestclient.rest import RESTResponseType
 
 
 class FirmwareUpdateApi:

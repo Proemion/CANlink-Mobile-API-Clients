@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```python
-from clm10k_api_client_async.models.device_info_response import DeviceInfoResponse
+from clmrestclient_async.models.device_info_response import DeviceInfoResponse
 
 # TODO update the JSON string below
 json = "{}"

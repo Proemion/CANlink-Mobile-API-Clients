@@ -1,5 +1,5 @@
-import clm10k_api_client_async
-from clm10k_api_client_async.rest import ApiException
+import clmrestclient_async
+from clmrestclient_async.rest import ApiException
 from pprint import pprint
 import getpass
 import asyncio
@@ -9,7 +9,7 @@ async def main():
     password = getpass.getpass("Enter CLM10k password: ")
 
     # Defining the host is optional and defaults to https://192.168.82.1
-    configuration = clm10k_api_client_async.Configuration(
+    configuration = clmrestclient_async.Configuration(
         host = "https://localhost:8080",
         username = username,
         password = password
@@ -17,9 +17,9 @@ async def main():
     configuration.verify_ssl = False
 
     # Enter a context with an instance of the API client
-    api_client = clm10k_api_client_async.ApiClient(configuration)
+    api_client = clmrestclient_async.ApiClient(configuration)
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.StateApi(api_client)
+    api_instance = clmrestclient_async.StateApi(api_client)
 
     try:
         # Get system uptime.

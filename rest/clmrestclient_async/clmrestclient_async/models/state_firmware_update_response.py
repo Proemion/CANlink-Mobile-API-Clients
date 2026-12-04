@@ -19,7 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict
 from typing import Any, ClassVar, Dict, List
-from clm10k_api_client_async.models.state_firmware_update_response_data import StateFirmwareUpdateResponseData
+from clmrestclient_async.models.state_firmware_update_response_data import StateFirmwareUpdateResponseData
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python

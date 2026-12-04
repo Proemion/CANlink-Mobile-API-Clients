@@ -1,4 +1,4 @@
-# clm10k_api_client.GNSSApi
+# clmrestclient.GNSSApi
 
 All URIs are relative to *https://192.168.82.1*
 
@@ -29,14 +29,14 @@ curl -X GET \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client
-from clm10k_api_client.models.gnss_response import GnssResponse
-from clm10k_api_client.rest import ApiException
+import clmrestclient
+from clmrestclient.models.gnss_response import GnssResponse
+from clmrestclient.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client.Configuration(
+configuration = clmrestclient.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -46,15 +46,15 @@ configuration = clm10k_api_client.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client.Configuration(
+configuration = clmrestclient.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-with clm10k_api_client.ApiClient(configuration) as api_client:
+with clmrestclient.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client.GNSSApi(api_client)
+    api_instance = clmrestclient.GNSSApi(api_client)
 
     try:
         # Get GNSS position and status

@@ -1,4 +1,4 @@
-# clm10k_api_client_async.StateApi
+# clmrestclient_async.StateApi
 
 All URIs are relative to *https://192.168.82.1*
 
@@ -31,15 +31,15 @@ curl -X GET \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client_async
-from clm10k_api_client_async.models.network_type import NetworkType
-from clm10k_api_client_async.models.state_network_response import StateNetworkResponse
-from clm10k_api_client_async.rest import ApiException
+import clmrestclient_async
+from clmrestclient_async.models.network_type import NetworkType
+from clmrestclient_async.models.state_network_response import StateNetworkResponse
+from clmrestclient_async.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -49,16 +49,16 @@ configuration = clm10k_api_client_async.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-async with clm10k_api_client_async.ApiClient(configuration) as api_client:
+async with clmrestclient_async.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.StateApi(api_client)
-    type = clm10k_api_client_async.NetworkType() # NetworkType | Restrict the result to a single interface type. If omitted, all four interface types are returned (any type unsupported by the current hardware variant is silently skipped). If given explicitly and unsupported by the hardware, the request fails with `400`. (optional)
+    api_instance = clmrestclient_async.StateApi(api_client)
+    type = clmrestclient_async.NetworkType() # NetworkType | Restrict the result to a single interface type. If omitted, all four interface types are returned (any type unsupported by the current hardware variant is silently skipped). If given explicitly and unsupported by the hardware, the request fails with `400`. (optional)
 
     try:
         # Get network interface state
@@ -125,14 +125,14 @@ curl -X GET \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client_async
-from clm10k_api_client_async.models.state_server_response import StateServerResponse
-from clm10k_api_client_async.rest import ApiException
+import clmrestclient_async
+from clmrestclient_async.models.state_server_response import StateServerResponse
+from clmrestclient_async.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -142,15 +142,15 @@ configuration = clm10k_api_client_async.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-async with clm10k_api_client_async.ApiClient(configuration) as api_client:
+async with clmrestclient_async.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.StateApi(api_client)
+    api_instance = clmrestclient_async.StateApi(api_client)
 
     try:
         # Get DataPlatform connection state
@@ -213,14 +213,14 @@ curl -X GET \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client_async
-from clm10k_api_client_async.models.state_system_response import StateSystemResponse
-from clm10k_api_client_async.rest import ApiException
+import clmrestclient_async
+from clmrestclient_async.models.state_system_response import StateSystemResponse
+from clmrestclient_async.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -230,15 +230,15 @@ configuration = clm10k_api_client_async.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-async with clm10k_api_client_async.ApiClient(configuration) as api_client:
+async with clmrestclient_async.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.StateApi(api_client)
+    api_instance = clmrestclient_async.StateApi(api_client)
 
     try:
         # Get system uptime

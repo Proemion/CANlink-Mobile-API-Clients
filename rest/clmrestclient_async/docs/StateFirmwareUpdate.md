@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```python
-from clm10k_api_client_async.models.state_firmware_update import StateFirmwareUpdate
+from clmrestclient_async.models.state_firmware_update import StateFirmwareUpdate
 
 # TODO update the JSON string below
 json = "{}"

@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```python
-from clm10k_api_client_async.models.network_state_detail import NetworkStateDetail
+from clmrestclient_async.models.network_state_detail import NetworkStateDetail
 
 # TODO update the JSON string below
 json = "{}"

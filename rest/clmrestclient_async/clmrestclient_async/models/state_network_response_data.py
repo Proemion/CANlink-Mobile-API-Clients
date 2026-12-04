@@ -19,7 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List
-from clm10k_api_client_async.models.network_state import NetworkState
+from clmrestclient_async.models.network_state import NetworkState
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python

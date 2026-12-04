@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```python
-from clm10k_api_client.models.firmware_update import FirmwareUpdate
+from clmrestclient.models.firmware_update import FirmwareUpdate
 
 # TODO update the JSON string below
 json = "{}"

@@ -1,4 +1,4 @@
-# clm10k-api-client-async
+# clmrestclient-async
 This document describes the HTTP-based local API supported by CANlink mobile 10000 devices.
 
 ## General properties
@@ -58,7 +58,7 @@ pip install git+https://github.com/GIT_USER_ID/GIT_REPO_ID.git
 
 Then import the package:
 ```python
-import clm10k_api_client_async
+import clmrestclient_async
 ```
 
 ### Setuptools
@@ -72,7 +72,7 @@ python setup.py install --user
 
 Then import the package:
 ```python
-import clm10k_api_client_async
+import clmrestclient_async
 ```
 
 ### Tests
@@ -85,13 +85,13 @@ Please follow the [installation procedure](#installation--usage) and then run th
 
 ```python
 
-import clm10k_api_client_async
-from clm10k_api_client_async.rest import ApiException
+import clmrestclient_async
+from clmrestclient_async.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -101,17 +101,17 @@ configuration = clm10k_api_client_async.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 
 # Enter a context with an instance of the API client
-async with clm10k_api_client_async.ApiClient(configuration) as api_client:
+async with clmrestclient_async.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.ConfigurationUpdateApi(api_client)
-    option = clm10k_api_client_async.ConfigOptionName() # ConfigOptionName | Filter to a single configuration option. See `ConfigOptionName` for the full list of valid values. (optional)
+    api_instance = clmrestclient_async.ConfigurationUpdateApi(api_client)
+    option = clmrestclient_async.ConfigOptionName() # ConfigOptionName | Filter to a single configuration option. See `ConfigOptionName` for the full list of valid values. (optional)
     group_name = 'Test group' # str | Name of a configuration profile (dynamic/group-based option group, e.g. an Ethernet, WiFi or modem connection profile). Required when `option` refers to a profile-based option; if supplied without `option`, all profile-based options for that group are returned. (optional)
 
     try:

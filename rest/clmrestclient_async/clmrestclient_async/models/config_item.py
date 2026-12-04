@@ -19,8 +19,8 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
-from clm10k_api_client_async.models.config_item_value import ConfigItemValue
-from clm10k_api_client_async.models.config_option_name import ConfigOptionName
+from clmrestclient_async.models.config_item_value import ConfigItemValue
+from clmrestclient_async.models.config_option_name import ConfigOptionName
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python

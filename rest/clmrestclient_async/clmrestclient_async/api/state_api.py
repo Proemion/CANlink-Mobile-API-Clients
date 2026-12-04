@@ -18,14 +18,14 @@ from typing_extensions import Annotated
 from pydantic import Field
 from typing import Optional
 from typing_extensions import Annotated
-from clm10k_api_client_async.models.network_type import NetworkType
-from clm10k_api_client_async.models.state_network_response import StateNetworkResponse
-from clm10k_api_client_async.models.state_server_response import StateServerResponse
-from clm10k_api_client_async.models.state_system_response import StateSystemResponse
+from clmrestclient_async.models.network_type import NetworkType
+from clmrestclient_async.models.state_network_response import StateNetworkResponse
+from clmrestclient_async.models.state_server_response import StateServerResponse
+from clmrestclient_async.models.state_system_response import StateSystemResponse
 
-from clm10k_api_client_async.api_client import ApiClient, RequestSerialized
-from clm10k_api_client_async.api_response import ApiResponse
-from clm10k_api_client_async.rest import RESTResponseType
+from clmrestclient_async.api_client import ApiClient, RequestSerialized
+from clmrestclient_async.api_response import ApiResponse
+from clmrestclient_async.rest import RESTResponseType
 
 
 class StateApi:

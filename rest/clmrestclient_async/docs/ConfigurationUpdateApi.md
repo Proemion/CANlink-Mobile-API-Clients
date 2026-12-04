@@ -1,4 +1,4 @@
-# clm10k_api_client_async.ConfigurationUpdateApi
+# clmrestclient_async.ConfigurationUpdateApi
 
 All URIs are relative to *https://192.168.82.1*
 
@@ -40,15 +40,15 @@ curl -X GET \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client_async
-from clm10k_api_client_async.models.config_option_name import ConfigOptionName
-from clm10k_api_client_async.models.config_response import ConfigResponse
-from clm10k_api_client_async.rest import ApiException
+import clmrestclient_async
+from clmrestclient_async.models.config_option_name import ConfigOptionName
+from clmrestclient_async.models.config_response import ConfigResponse
+from clmrestclient_async.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -58,16 +58,16 @@ configuration = clm10k_api_client_async.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-async with clm10k_api_client_async.ApiClient(configuration) as api_client:
+async with clmrestclient_async.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.ConfigurationUpdateApi(api_client)
-    option = clm10k_api_client_async.ConfigOptionName() # ConfigOptionName | Filter to a single configuration option. See `ConfigOptionName` for the full list of valid values. (optional)
+    api_instance = clmrestclient_async.ConfigurationUpdateApi(api_client)
+    option = clmrestclient_async.ConfigOptionName() # ConfigOptionName | Filter to a single configuration option. See `ConfigOptionName` for the full list of valid values. (optional)
     group_name = 'Test group' # str | Name of a configuration profile (dynamic/group-based option group, e.g. an Ethernet, WiFi or modem connection profile). Required when `option` refers to a profile-based option; if supplied without `option`, all profile-based options for that group are returned. (optional)
 
     try:
@@ -137,13 +137,13 @@ curl -X POST \
 * Basic Authentication (basicAuth):
 
 ```python
-import clm10k_api_client_async
-from clm10k_api_client_async.rest import ApiException
+import clmrestclient_async
+from clmrestclient_async.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://192.168.82.1
 # See configuration.py for a list of all supported configuration parameters.
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     host = "https://192.168.82.1"
 )
 
@@ -153,15 +153,15 @@ configuration = clm10k_api_client_async.Configuration(
 # satisfies your auth use case.
 
 # Configure HTTP basic authorization: basicAuth
-configuration = clm10k_api_client_async.Configuration(
+configuration = clmrestclient_async.Configuration(
     username = os.environ["USERNAME"],
     password = os.environ["PASSWORD"]
 )
 
 # Enter a context with an instance of the API client
-async with clm10k_api_client_async.ApiClient(configuration) as api_client:
+async with clmrestclient_async.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = clm10k_api_client_async.ConfigurationUpdateApi(api_client)
+    api_instance = clmrestclient_async.ConfigurationUpdateApi(api_client)
     file = None # bytes | The file to upload, as a multipart part named exactly `file`. Any other part name is rejected with `400 Bad Request`.
 
     try:

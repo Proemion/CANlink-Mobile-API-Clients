@@ -16,7 +16,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```python
-from clm10k_api_client_async.models.network_connection import NetworkConnection
+from clmrestclient_async.models.network_connection import NetworkConnection
 
 # TODO update the JSON string below
 json = "{}"

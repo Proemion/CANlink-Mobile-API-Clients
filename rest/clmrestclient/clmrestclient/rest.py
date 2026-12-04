@@ -21,7 +21,7 @@ from urllib.parse import urlparse
 
 import urllib3
 
-from clm10k_api_client.exceptions import ApiException, ApiValueError
+from clmrestclient.exceptions import ApiException, ApiValueError
 
 SUPPORTED_SOCKS_PROXIES = {"socks5", "socks5h", "socks4", "socks4a"}
 RESTResponseType = urllib3.HTTPResponse

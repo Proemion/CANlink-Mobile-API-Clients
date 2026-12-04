@@ -26,11 +26,11 @@ from urllib.parse import quote
 from typing import Tuple, Optional, List, Dict, Union
 from pydantic import SecretStr
 
-from clm10k_api_client.configuration import Configuration
-from clm10k_api_client.api_response import ApiResponse, T as ApiResponseT
-import clm10k_api_client.models
-from clm10k_api_client import rest
-from clm10k_api_client.exceptions import (
+from clmrestclient.configuration import Configuration
+from clmrestclient.api_response import ApiResponse, T as ApiResponseT
+import clmrestclient.models
+from clmrestclient import rest
+from clmrestclient.exceptions import (
     ApiValueError,
     ApiException,
     BadRequestException,
@@ -463,7 +463,7 @@ class ApiClient:
             if klass in self.NATIVE_TYPES_MAPPING:
                 klass = self.NATIVE_TYPES_MAPPING[klass]
             else:
-                klass = getattr(clm10k_api_client.models, klass)
+                klass = getattr(clmrestclient.models, klass)
 
         if klass in self.PRIMITIVE_TYPES:
             return self.__deserialize_primitive(data, klass)
