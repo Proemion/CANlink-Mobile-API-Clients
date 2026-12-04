@@ -1,6 +1,6 @@
 """Print the packages to build as a JSON list for the GitHub Actions matrix.
 
-On a release tag (<prefix>-<version>, for example rest-3.4.0) only the packages
+On a release tag (<prefix>-<version>, for example clmrestclient-3.4.0) only the packages
 of that prefix are selected, and the version in their pyproject.toml must match
 the tag. On any other ref all packages are selected.
 """
@@ -16,7 +16,8 @@ from pathlib import Path
 RELEASES = {
     "clmprotowrapper": ["protobuf/clmprotowrapper"],
     "clmprotoclient": ["protobuf/clmprotoclient"],
-    "rest": ["rest/clmrestclient", "rest/clmrestclient_async"],
+    # One tag for both REST clients, since they always share a version.
+    "clmrestclient": ["rest/clmrestclient", "rest/clmrestclient_async"],
 }
 
 

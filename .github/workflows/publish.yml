@@ -3,7 +3,7 @@
 # with Trusted Publishing (no API token). Release tags:
 #   clmprotowrapper-<version>  -> protobuf/clmprotowrapper
 #   clmprotoclient-<version>   -> protobuf/clmprotoclient
-#   rest-<version>             -> rest/clmrestclient and rest/clmrestclient_async
+#   clmrestclient-<version>    -> rest/clmrestclient and rest/clmrestclient_async
 # Each PyPI project has its own GitHub environment (pypi-<project>), see README.md.
 name: Build and publish
 
@@ -14,7 +14,7 @@ on:
     tags:
       - "clmprotowrapper-*"
       - "clmprotoclient-*"
-      - "rest-*"
+      - "clmrestclient-*"
 
 permissions:
   contents: read
