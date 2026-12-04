@@ -82,5 +82,5 @@ openapi-generator-cli only reads it from the current folder.
    Both scripts should run without exceptions.
 
 ## Release
-Both clients are released together with the tag `clmrestclient-<version>`, for example `clmrestclient-3.4.0`. The
-version must match the version in the two `pyproject.toml` files. See [Releases](../README.md#releases) for the steps.
+Bump the version in both `pyproject.toml` files in your PR. The next GitHub release after the merge publishes both
+clients. See [Releases](../README.md#releases) for the steps.

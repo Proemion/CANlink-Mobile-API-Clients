@@ -1,9 +1,7 @@
-# Builds all packages on every PR and on main.
-# On a release tag it builds the packages of that tag and publishes them to PyPI
-# with Trusted Publishing (no API token). Release tags:
-#   clmprotowrapper-<version>  -> protobuf/clmprotowrapper
-#   clmprotoclient-<version>   -> protobuf/clmprotoclient
-#   clmrestclient-<version>    -> rest/clmrestclient and rest/clmrestclient_async
+# Builds and tests all packages on every PR and on every push to main.
+# When a GitHub release is published, it also publishes every package whose version
+# in pyproject.toml is not on PyPI yet, with Trusted Publishing (no API token).
+# So one release can contain several packages, e.g. all packages of a new firmware.
 # Each PyPI project has its own GitHub environment (pypi-<project>), see README.md.
 name: Build and publish
 
@@ -11,20 +9,19 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags:
-      - "clmprotowrapper-*"
-      - "clmprotoclient-*"
-      - "clmrestclient-*"
+  release:
+    types: [published]
 
 permissions:
   contents: read
 
 jobs:
   plan:
-    name: Select packages
+    name: Plan
     runs-on: ubuntu-latest
     outputs:
-      packages: ${{ steps.select.outputs.packages }}
+      build: ${{ steps.plan.outputs.build }}
+      release: ${{ steps.plan.outputs.release }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,11 +29,21 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - id: select
-        # Assign first, so a failed version check fails the step
+
+      - name: Check changed spec files come with a version bump
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          packages=$(python .github/scripts/select_packages.py)
-          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+          python -m pip install packaging
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          python .github/scripts/release_plan.py check-bumps "$BASE_SHA"
+
+      - id: plan
+        name: Select packages to build and release
+        env:
+          RELEASE: ${{ github.event_name == 'release' }}
+        run: python .github/scripts/release_plan.py plan >> "$GITHUB_OUTPUT"
 
   build:
     name: Build ${{ matrix.package.pypi }}
@@ -45,7 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJSON(needs.plan.outputs.packages) }}
+        package: ${{ fromJSON(needs.plan.outputs.build) }}
     env:
       PKG_DIR: ${{ matrix.package.dir }}
       PKG_IMPORT: ${{ matrix.package.import }}
@@ -106,12 +113,13 @@ jobs:
   publish:
     name: Publish ${{ matrix.package.pypi }}
     needs: [plan, build]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    # Only for a published GitHub release. The plan job fails if nothing in it is new.
+    if: github.event_name == 'release' && needs.plan.outputs.release != '[]'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJSON(needs.plan.outputs.packages) }}
+        package: ${{ fromJSON(needs.plan.outputs.release) }}
     environment:
       name: pypi-${{ matrix.package.pypi }}
       url: https://pypi.org/project/${{ matrix.package.pypi }}/
@@ -123,3 +131,6 @@ jobs:
           name: dist-${{ matrix.package.pypi }}
           path: dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          # Two quick releases can both plan the same upload. The second one then skips it.
+          skip-existing: true
