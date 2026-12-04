@@ -86,6 +86,17 @@ jobs:
           python -m pip install dist/*.whl
           python -c "import importlib, os; importlib.import_module(os.environ['PKG_IMPORT'])"
 
+      - name: Check the lowest allowed protobuf can import clmapi_pb2.py
+        # Issue #15: clmapi_pb2.py needs at least the protobuf version it was
+        # generated with. The step above gets the newest protobuf, so it would
+        # not notice a protobuf floor in pyproject.toml that is too low.
+        if: matrix.package.dir == 'protobuf/clmprotowrapper'
+        run: |
+          floor=$(python .github/scripts/protobuf_floor.py "$PKG_DIR/pyproject.toml")
+          python -m pip install "protobuf==$floor"
+          python -c "import clmprotowrapper.clmapi_pb2" \
+            || { echo "::error::clmprotowrapper allows protobuf $floor, but clmapi_pb2.py needs a newer one. Raise the protobuf floor in pyproject.toml (see #15)."; exit 1; }
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist-${{ matrix.package.pypi }}
