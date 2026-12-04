@@ -77,5 +77,6 @@ openapi-generator-cli only reads it from the current folder.
    Both scripts should run without exceptions.
 
 ## Release
-After the PR is merged, draft a new GitHub release. Since this repository holds more than one package, the tag is
-`rest-<version>`, for example `rest-3.4.0`. The version must match the version in the two `pyproject.toml` files.
+After the PR is merged, draft a new GitHub release. Since this repository holds more than one package, the tag starts
+with the package name: `clmrestclient-<version>`, for example `clmrestclient-3.4.0`. This one tag covers both clients.
+The version must match the version in the two `pyproject.toml` files.
