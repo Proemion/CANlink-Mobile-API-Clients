@@ -1,16 +1,14 @@
 # Builds and tests all packages on every PR and on every push to main.
-# When a GitHub release is published, it also publishes every package whose version
-# in pyproject.toml is not on PyPI yet, with Trusted Publishing (no API token).
-# So one release can contain several packages, e.g. all packages of a new firmware.
-# Each PyPI project has its own GitHub environment (pypi-<project>), see README.md.
+# On a push to main, it also publishes every package whose version in pyproject.toml
+# is not on PyPI yet, with Trusted Publishing (no API token). Each upload waits for
+# approval in the GitHub environment of its PyPI project (pypi-<project>), see README.md.
+# After the upload, it creates a GitHub release per package, e.g. clmprotowrapper-4.0.0.
 name: Build and publish
 
 on:
   pull_request:
   push:
     branches: [main]
-  release:
-    types: [published]
 
 permissions:
   contents: read
@@ -42,7 +40,7 @@ jobs:
       - id: plan
         name: Select packages to build and release
         env:
-          RELEASE: ${{ github.event_name == 'release' }}
+          RELEASE: ${{ github.event_name == 'push' }}
         run: python .github/scripts/release_plan.py plan >> "$GITHUB_OUTPUT"
 
   build:
@@ -111,10 +109,10 @@ jobs:
           if-no-files-found: error
 
   publish:
+    # release_plan.py github-release looks for this job name
     name: Publish ${{ matrix.package.pypi }}
     needs: [plan, build]
-    # Only for a published GitHub release. The plan job fails if nothing in it is new.
-    if: github.event_name == 'release' && needs.plan.outputs.release != '[]'
+    if: github.event_name == 'push' && needs.plan.outputs.release != '[]'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -132,5 +130,30 @@ jobs:
           path: dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
-          # Two quick releases can both plan the same upload. The second one then skips it.
+          # Two quick merges can both plan the same upload. The second one then skips it.
           skip-existing: true
+
+  github-release:
+    name: Create GitHub releases
+    needs: [plan, publish]
+    # Also runs if some uploads failed or were rejected, for the ones that succeeded.
+    if: ${{ !cancelled() && needs.publish.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create tags and releases
+      actions: read # see which publish jobs succeeded
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Create a release per published package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE: ${{ needs.plan.outputs.release }}
+        run: |
+          python -m pip install packaging
+          python .github/scripts/release_plan.py github-release
