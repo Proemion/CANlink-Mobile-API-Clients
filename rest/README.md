@@ -5,7 +5,8 @@ Python clients for the local REST API of the CANlink mobile 10000 (CLM10k):
 
 Both clients are generated from the [CLM10k API OpenAPI specification](https://docs.proemion.com/canlink-mobile-10000-api/)
 (`openapi.json` in this folder) with [OpenAPI Generator](https://openapi-generator.tech/). Both always have the same
-version, which matches the API version.
+version, which matches the API version, for example `3.4.0`. A fourth number, for example `3.4.0.1`, is only for
+packaging fixes with the same `openapi.json`.
 
 ## Install
 Install from PyPI using `pip`:

@@ -26,8 +26,9 @@ Then build the package with `poetry build`. CI fails if the committed `clmapi_pb
 ### Build a version for a new version of the device API
 For this use-case you can replace the `clmapi.proto` with a new version, regenerate `clmapi_pb2.py` and then run a new
 build. The latest version of `clmapi.proto` can be downloaded under https://www.proemion.com/download-center -> Devices.
-The version label of the firmware (which is also the version of the protobuf API) should match with the version of this
-package.
+The first three numbers of this package version match the firmware version (which is also the version of the protobuf
+API), for example `3.4.0`. A fourth number, for example `3.4.0.1`, is only for packaging fixes with the same
+`clmapi.proto`.
 
 ### Building custom versions
 In case you need a custom version, e.g. because you might have a different proto API version running on your

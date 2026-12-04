@@ -26,12 +26,18 @@ release tag it publishes the packages of that tag to PyPI.
 | `clmprotoclient-<version>`  | `clmprotoclient`                          |
 | `clmrestclient-<version>`   | `clmrestclient` and `clmrestclient-async` |
 
+**Versioning:** `clmprotowrapper` and the REST clients follow the firmware API version they are generated from. So the
+first three numbers are the API version, for example `3.4.0`. If only the packaging needs a fix (for example a wrong
+dependency) and the API stays the same, add or increase a fourth number: `3.4.0.1`, `3.4.0.2`, and so on. This is the
+[recommended way](https://packaging.python.org/en/latest/specifications/version-specifiers/#post-releases) for such
+fixes. `clmprotoclient` has its own version.
+
 To release a package:
 1. Bump the version in its `pyproject.toml` (for the REST clients in both `pyproject.toml` files) and merge the PR.
 2. Tag the merge commit on `main` and push the tag, for example:
     ```
-    git tag clmprotowrapper-3.4.1
-    git push origin clmprotowrapper-3.4.1
+    git tag clmprotowrapper-3.4.0.1
+    git push origin clmprotowrapper-3.4.0.1
     ```
    You can also create a GitHub release with this tag instead.
 3. The workflow checks that the tag version matches the version in `pyproject.toml`, builds the package and then waits
