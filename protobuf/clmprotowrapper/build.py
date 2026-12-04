@@ -1,6 +1,11 @@
 '''
-This build script uses the clmapi.proto to generate the clmapi_pb2.py module, which serves as a wrapper
-for the protobuf API. It also runs on poetry build.
+This script uses the clmapi.proto to generate the clmapi_pb2.py module, which serves as a wrapper
+for the protobuf API. Run it after changing clmapi.proto and commit the result:
+
+    pip install -r requirements-build.txt
+    python build.py
+
+CI runs it too and fails if the committed clmapi_pb2.py does not match clmapi.proto.
 '''
 
 import os
