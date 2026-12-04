@@ -8,14 +8,18 @@ Both clients are generated from the [CLM10k API OpenAPI specification](https://d
 version, which matches the API version.
 
 ## Install
-Replace `<ref>` with a release tag or a branch name.
+Install from PyPI using `pip`:
+```
+pip install clmrestclient
+```
+```
+pip install clmrestclient-async
+```
 
-Synchronous client:
+To install a version that is not released yet, install from git. Replace `<ref>` with a tag or a branch name:
 ```
 pip install "git+https://github.com/Proemion/CANlink-Mobile-API-Clients.git@<ref>#subdirectory=rest/clmrestclient"
 ```
-
-Asynchronous client:
 ```
 pip install "git+https://github.com/Proemion/CANlink-Mobile-API-Clients.git@<ref>#subdirectory=rest/clmrestclient_async"
 ```
@@ -77,5 +81,5 @@ openapi-generator-cli only reads it from the current folder.
    Both scripts should run without exceptions.
 
 ## Release
-After the PR is merged, draft a new GitHub release. Since this repository holds more than one package, the tag is
-`rest-<version>`, for example `rest-3.4.0`. The version must match the version in the two `pyproject.toml` files.
+Both clients are released together with the tag `rest-<version>`, for example `rest-3.4.0`. The version must match
+the version in the two `pyproject.toml` files. See [Releases](../README.md#releases) for the steps.
