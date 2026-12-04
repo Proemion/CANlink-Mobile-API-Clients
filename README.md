@@ -24,7 +24,7 @@ release tag it publishes the packages of that tag to PyPI.
 |-----------------------------|-------------------------------------------|
 | `clmprotowrapper-<version>` | `clmprotowrapper`                         |
 | `clmprotoclient-<version>`  | `clmprotoclient`                          |
-| `rest-<version>`            | `clmrestclient` and `clmrestclient-async` |
+| `clmrestclient-<version>`   | `clmrestclient` and `clmrestclient-async` |
 
 To release a package:
 1. Bump the version in its `pyproject.toml` (for the REST clients in both `pyproject.toml` files) and merge the PR.
