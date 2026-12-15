@@ -68,7 +68,12 @@ openapi-generator-cli only reads it from the current folder.
    [clmrestclient/pyproject.toml](clmrestclient/pyproject.toml) and
    [clmrestclient_async/pyproject.toml](clmrestclient_async/pyproject.toml).
 
-8. Test the generated clients in a fresh virtual environment:
+8. The generator also writes a `setup.py` by default. We do not use it: all package metadata is in `pyproject.toml`.
+   So both client folders list `setup.py` in `.openapi-generator-ignore`, and the generator skips it. Make sure that
+   there is no `setup.py` in the client folders. If there is one, delete it and add `setup.py` to
+   `.openapi-generator-ignore` again.
+
+9. Test the generated clients in a fresh virtual environment:
     ```
     pip install ./clmrestclient ./clmrestclient_async
     python clmrestclient/tests/test_sync_client.py

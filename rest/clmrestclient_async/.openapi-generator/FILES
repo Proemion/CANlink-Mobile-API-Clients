@@ -112,7 +112,6 @@ git_push.sh
 pyproject.toml
 requirements.txt
 setup.cfg
-setup.py
 test-requirements.txt
 test/__init__.py
 test/test_config_item.py

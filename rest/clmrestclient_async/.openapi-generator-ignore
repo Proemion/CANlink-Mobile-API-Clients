@@ -21,3 +21,6 @@
 #docs/*.md
 # Then explicitly reverse the ignore rule for a single file:
 #!docs/README.md
+
+# We do not use setup.py: setuptools reads the package metadata from pyproject.toml.
+setup.py
