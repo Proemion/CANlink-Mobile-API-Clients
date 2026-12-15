@@ -64,9 +64,11 @@ openapi-generator-cli only reads it from the current folder.
    **For example**, the 3.4.0 specification moved the download endpoints into `FileTransferApi`, so the old
    `downloads_api.py` had to go.
 
-7. The generator overwrites `pyproject.toml`. So restore the metadata (authors, license, project URLs) in
-   [clmrestclient/pyproject.toml](clmrestclient/pyproject.toml) and
-   [clmrestclient_async/pyproject.toml](clmrestclient_async/pyproject.toml).
+7. The generator overwrites `pyproject.toml` and `README.md` in both client folders. So restore:
+   - the metadata (authors, license, project URLs) in [clmrestclient/pyproject.toml](clmrestclient/pyproject.toml) and
+     [clmrestclient_async/pyproject.toml](clmrestclient_async/pyproject.toml)
+   - the "Installation & Usage" section (PyPI and git) in [clmrestclient/README.md](clmrestclient/README.md) and
+     [clmrestclient_async/README.md](clmrestclient_async/README.md)
 
 8. The generator also writes a `setup.py` by default. We do not use it: all package metadata is in `pyproject.toml`.
    So both client folders list `setup.py` in `.openapi-generator-ignore`, and the generator skips it. Make sure that
