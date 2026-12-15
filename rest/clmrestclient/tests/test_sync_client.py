@@ -8,7 +8,7 @@ def main():
     username = input("Enter CLM10k username: ")
     password = getpass.getpass("Enter CLM10k password: ")
 
-    # Defining the host is optional and defaults to https://192.168.82.1/api
+    # Defining the host is optional and defaults to https://192.168.82.1
     configuration = clmrestclient.Configuration(
         host = "https://localhost:8080",
         username = username,
