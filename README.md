@@ -23,9 +23,9 @@ not on PyPI yet, and creates a GitHub release for it. So one merge can release s
 
 **Versioning:** `clmprotowrapper` and the REST clients follow the firmware API version they are generated from. So the
 first three numbers are the API version, for example `3.4.0`. If only the packaging needs a fix (for example a wrong
-dependency) and the API stays the same, add or increase a fourth number: `3.4.0.1`, `3.4.0.2`, and so on. This is the
-[recommended way](https://packaging.python.org/en/latest/specifications/version-specifiers/#post-releases) for such
-fixes. `clmprotoclient` has its own version.
+dependency) and the API stays the same, add or increase a post-release number: `3.4.0.post1`, `3.4.0.post2`, and so on.
+This is the [recommended way](https://packaging.python.org/en/latest/specifications/version-specifiers/#post-releases)
+for such fixes. `clmprotoclient` has its own version.
 
 To release:
 1. In a PR, bump the version in the `pyproject.toml` of each package you want to release. The two REST clients always
