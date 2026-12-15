@@ -1,0 +1,5 @@
+# Needed only to regenerate clmprotowrapper/clmapi_pb2.py with build.py.
+# The grpcio-tools version decides the protobuf version stamped into
+# clmapi_pb2.py (1.85.1 stamps 7.35.1). Bump together with the protobuf floor
+# in pyproject.toml.
+grpcio-tools==1.85.1
