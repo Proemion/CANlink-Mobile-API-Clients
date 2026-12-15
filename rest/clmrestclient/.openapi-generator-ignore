@@ -22,5 +22,8 @@
 # Then explicitly reverse the ignore rule for a single file:
 #!docs/README.md
 
-# We do not use setup.py: setuptools reads the package metadata from pyproject.toml.
+# We do not use these generated files: package metadata is in pyproject.toml, and tox.ini with its
+# test-requirements.txt only ran the generated tests.
 setup.py
+tox.ini
+test-requirements.txt

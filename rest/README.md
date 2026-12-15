@@ -67,12 +67,14 @@ openapi-generator-cli only reads it from the current folder.
 7. The generator overwrites `pyproject.toml` and `README.md` in both client folders. So restore:
    - the metadata (authors, license, project URLs) in [clmrestclient/pyproject.toml](clmrestclient/pyproject.toml) and
      [clmrestclient_async/pyproject.toml](clmrestclient_async/pyproject.toml)
+   - the dev dependencies without `tox` in both `pyproject.toml` files (see step 8)
    - the "Installation & Usage" section (PyPI and git) in [clmrestclient/README.md](clmrestclient/README.md) and
      [clmrestclient_async/README.md](clmrestclient_async/README.md)
 
-8. The generator also writes a `setup.py` by default. We do not use it: all package metadata is in `pyproject.toml`.
-   So both client folders list `setup.py` in `.openapi-generator-ignore`, and the generator skips it. Make sure that
-   there is no `setup.py` in the client folders. If there is one, delete it and add `setup.py` to
+8. The generator also writes `setup.py`, `tox.ini` and `test-requirements.txt` by default. We do not use them: all
+   package metadata is in `pyproject.toml`, and `tox.ini` with its `test-requirements.txt` only runs the generated
+   tests that we delete in step 4. So both client folders list these files in `.openapi-generator-ignore`, and the
+   generator skips them. Make sure that none of them is in the client folders. If one is there, delete it and add it to
    `.openapi-generator-ignore` again.
 
 9. Test the generated clients in a fresh virtual environment:

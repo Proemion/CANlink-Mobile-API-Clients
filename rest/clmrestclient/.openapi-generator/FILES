@@ -112,7 +112,6 @@ git_push.sh
 pyproject.toml
 requirements.txt
 setup.cfg
-test-requirements.txt
 test/__init__.py
 test/test_config_item.py
 test/test_config_item_value.py
@@ -162,4 +161,3 @@ test/test_state_system.py
 test/test_state_system_response.py
 test/test_state_system_response_data.py
 test/test_wake_up_reason.py
-tox.ini
